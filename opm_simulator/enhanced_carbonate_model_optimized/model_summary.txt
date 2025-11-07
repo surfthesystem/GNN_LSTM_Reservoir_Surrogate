@@ -1,0 +1,46 @@
+ENHANCED CARBONATE RESERVOIR MODEL
+======================================================================
+
+Configuration:
+  Pattern type: optimized
+  Random seed: 42
+
+Grid:
+  Dimensions: 100 × 100 × 1
+  Cell size: 50.0m × 50.0m × 10.0m
+  Domain: 5000m × 5000m × 10m
+  Area: 25.00 km²
+
+Wells:
+  Producers: 24
+  Injectors: 6
+  P/I Ratio: 4.0:1
+  Well density: 1.20 wells/km²
+
+Reservoir Statistics:
+  Porosity:
+    Mean: 0.195
+    Std: 0.052
+    Range: [0.050, 0.300]
+
+  Permeability X (mD):
+    Mean: 128.7
+    Std: 509.0
+    P10: 2.3
+    P50: 40.8
+    P90: 257.9
+
+  Anisotropy (Kz/Kx):
+    Mean: 0.050
+
+  Facies Distribution:
+    Grainstone: 26.9%
+    Packstone: 39.5%
+    Wackestone: 22.6%
+    Mudstone: 11.0%
+
+  Fractures:
+    Fractured cells: 215 (2.1%)
+
+Generated: enhanced_carbonate_model_optimized
+======================================================================

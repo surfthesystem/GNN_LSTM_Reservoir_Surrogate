@@ -1,0 +1,143 @@
+# Phase 6: Hybrid Loss Configuration
+# Uses different loss functions for oil (log-space MSE) and water (two-stage)
+
+# Experiment name
+experiment_name: phase6_hybrid_loss
+
+# Data configuration
+data:
+  data_dir: 'ml/data/doe_runs'
+  train_split: 0.7
+  val_split: 0.15
+  test_split: 0.15
+  batch_size: 8
+  num_workers: 4
+  random_seed: 42
+
+# Well configuration
+wells:
+  num_producers: 24
+  num_injectors: 6
+  producer_node_dim: 12  # With x,y coordinates
+  injector_node_dim: 10  # With x,y coordinates
+
+# Edge features configuration
+edge_features:
+  dimension: 10
+  use_static_features: true
+  static_features:
+    - 'inv_dist'      # 1/distance
+    - 'cos_theta'     # Directional cosine
+    - 'sin_theta'     # Directional sine
+    - 'k_eff'        # Effective permeability
+    - 'aniso'        # Anisotropy ratio
+    - 'trans'        # Transmissibility
+    - 'frac_int'     # Fracture intensity
+    - 'frac_enh'     # Fracture enhancement
+    - 'poro'         # Porosity
+
+# Model architecture
+model:
+  type: 'gnn_lstm'
+  use_perwell_architecture: true  # Per-well LSTM and decoder
+
+  gnn:
+    hidden_dim: 128
+    num_layers: 3
+    dropout: 0.2
+    activation: 'relu'
+
+  lstm:
+    hidden_dim: 256
+    num_layers: 2
+    dropout: 0.2
+    bidirectional: false
+
+  decoder:
+    hidden_dims: [128, 64]
+    dropout: 0.2
+    activation: 'relu'
+
+# Loss configuration - HYBRID APPROACH
+loss:
+  type: 'hybrid'  # New loss type
+
+  # Oil loss configuration (keep what works)
+  oil:
+    type: 'mse'
+    use_log_space: true  # Log-space MSE (proven to work)
+    weight: 1.0
+
+  # Water loss configuration (two-stage approach)
+  water:
+    type: 'two_stage'
+    weight: 1.5  # Higher weight for water to improve R²
+
+    # Stage 1: Classification (dry/wet)
+    classification:
+      weight: 0.3
+      breakthrough_threshold: 1.0  # STB/day
+      use_focal_loss: true
+      focal_gamma: 2.0
+
+    # Stage 2: Regression (production rate)
+    regression:
+      weight: 0.7
+      loss_type: 'huber'
+      huber_delta: 10.0
+      only_wet_periods: true  # Only compute regression loss for wet periods
+
+  # Alternative: Simple hybrid with different losses
+  simple_hybrid:
+    oil_weight: 1.0
+    water_weight: 1.5
+    water_huber_delta: 10.0
+    water_dry_penalty: 0.1  # Lower weight for dry periods
+
+# Training configuration
+training:
+  num_epochs: 50
+  learning_rate: 0.001
+  lr_scheduler:
+    type: 'reduce_on_plateau'
+    patience: 5
+    factor: 0.5
+    min_lr: 0.00001
+
+  early_stopping:
+    patience: 15
+    min_delta: 0.0001
+
+  gradient_clipping:
+    max_norm: 1.0
+
+  optimizer:
+    type: 'adam'
+    weight_decay: 0.0001
+    betas: [0.9, 0.999]
+
+# Validation metrics
+validation:
+  primary_metric: 'val_total_loss'
+  track_metrics:
+    - 'oil_r2'
+    - 'water_r2'
+    - 'oil_mape'
+    - 'water_mape'
+    - 'wet_fraction'  # Track water breakthrough detection
+
+# Logging
+logging:
+  log_every_n_steps: 10
+  save_every_n_epochs: 5
+  tensorboard: true
+  wandb:
+    enabled: false
+    project: 'reservoir-surrogate'
+    tags: ['phase6', 'hybrid_loss', 'two_stage_water']
+
+# Output paths
+output:
+  base_dir: 'results/ml_experiments'
+  save_predictions: true
+  save_attention_weights: false

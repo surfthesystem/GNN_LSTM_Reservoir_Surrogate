@@ -1,0 +1,137 @@
+# Python
+.venv/
+__pycache__/
+*.pyc
+*.py[cod]
+*$py.class
+ml_venv/
+
+# Results - exclude large model files but keep metrics
+results/ml_experiments/*/checkpoint_*.pth
+results/ml_experiments/*/best_model.pth
+*.pth
+
+# Data files (large)
+lhs_results/
+*.npz
+*.npy
+ml/data/npz_scenarios/
+ml/data/preprocessed/*.npz
+
+# Visualization
+*.png
+!results/ml_experiments/final_model/test_evaluation*/*.png
+
+# Logs
+*.log
+.ipynb_checkpoints/
+.DS_Store
+
+# OPM simulation data (very large)
+opm_simulator/simulation_results/
+opm_simulator/visualization_results/
+*.EGRID
+*.UNSMRY
+*.INIT
+*.UNRST
+*.SMSPEC
+*.tar.gz
+
+# Experimental backup
+experimental_backup/
+
+# Claude settings
+.claude/
+
+# Monitor scripts
+monitor_*.sh
+
+# Config backups
+config3_combined.yaml
+config_*.yaml
+!config.yaml
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+pip-wheel-metadata/
+share/python-wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+MANIFEST
+
+# Virtual Environment
+venv/
+env/
+ENV/
+env.bak/
+venv.bak/
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.DS_Store
+
+# Jupyter Notebook
+.ipynb_checkpoints
+*.ipynb
+
+# Data files (large files - consider using Git LFS or excluding)
+# Uncomment if you want to exclude large data files
+# *.npy
+# *.npz
+# *.h5
+# *.hdf5
+
+# Results and outputs (can be regenerated)
+# Uncomment if you don't want to track results
+# results/*.png
+# results/*.npz
+
+# Logs
+logs/*.log
+*.log
+
+# Temporary files
+*.tmp
+~$*.docx
+~$*.pptx
+*.bak
+
+# OS files
+Thumbs.db
+.DS_Store
+
+# Model checkpoints (large files)
+models/*.pt
+models/*.pth
+models/*.h5
+models/*.pkl
+models/checkpoints/
+
+# Claude Code settings (local only)
+.claude/settings.local.json
+
+# Training outputs (if very large)
+# training_logs/
+
+# Archive folder (optional - uncomment if you don't want to push archive)
+# archive/

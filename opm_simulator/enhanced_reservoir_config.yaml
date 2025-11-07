@@ -1,0 +1,234 @@
+# Enhanced Carbonate Reservoir Configuration
+# Based on comprehensive industry research for 2300m depth carbonate reservoir
+# Date: 2025-10-31
+
+reservoir:
+  name: "Carbonate_Platform_Reservoir"
+  description: "Industry-standard carbonate waterflooding model"
+
+  # Grid configuration
+  grid:
+    nx: 100
+    ny: 100
+    nz: 1
+    dx: 50.0  # meters
+    dy: 50.0  # meters
+    dz: 10.0  # meters
+
+  # Depth and geometry
+  geometry:
+    datum_depth: 2300.0  # meters subsea
+    top_depth: 2300.0    # meters subsea
+    owc_depth: 2450.0    # oil-water contact, 150m oil column
+
+  # Initial conditions (based on research)
+  initial_conditions:
+    pressure: 234.0  # bara (3400 psi) at datum
+    pressure_gradient: 0.106  # bar/m (0.465 psi/ft)
+    temperature: 80.0  # degrees Celsius
+    water_saturation: 0.22  # Initial Sw (connate water)
+
+  # Facies proportions (Dunham classification)
+  facies:
+    grainstone: 0.25  # High quality reservoir
+    packstone: 0.40   # Good quality
+    wackestone: 0.25  # Moderate quality
+    mudstone: 0.10    # Poor quality
+
+  # Geostatistics parameters
+  geostatistics:
+    facies_correlation_length: 500.0  # meters
+    porosity_correlation_length: 300.0
+    permeability_correlation_length: 400.0
+    fracture_density: 0.15  # 15% of cells
+    fracture_orientation_mean: 45  # degrees from North
+    fracture_orientation_std: 20   # degrees
+    anisotropy_ratio: 0.1  # Kz/Kx ratio
+
+# Well configuration (24 producers + 6 injectors)
+wells:
+  producers:
+    count: 24
+    pattern: "inverted_five_spot"  # 4:1 P/I ratio pattern
+    min_spacing: 500.0  # meters minimum well spacing
+
+    # BHP control ranges (based on research)
+    bhp_ranges:
+      early_life:   # Months 0-12
+        min: 180.0  # bara
+        max: 240.0
+      mid_life:     # Months 12-36
+        min: 140.0
+        max: 200.0
+      late_life:    # Months 36-60
+        min: 100.0
+        max: 160.0
+
+    # Absolute constraints
+    bhp_min_absolute: 100.0  # bara (above bubble point)
+    bhp_max_absolute: 280.0  # bara (near initial pressure)
+
+    # Well properties
+    wellbore_radius: 0.1  # meters (4 inches)
+    skin_factor: 0.0
+
+  injectors:
+    count: 6
+    pattern: "optimal_sweep"  # 2x3 grid for inverted five-spot
+    min_spacing: 500.0  # meters
+
+    # Rate control ranges (based on research)
+    rate_ranges:
+      conservative:
+        min: 800.0   # m3/day per well
+        max: 1200.0
+      moderate:
+        min: 1200.0
+        max: 1800.0
+      aggressive:
+        min: 1800.0
+        max: 2500.0
+
+    # Field constraints
+    rate_min_absolute: 400.0   # m3/day per well
+    rate_max_absolute: 2500.0  # m3/day per well
+    field_injection_min: 6000.0  # m3/day total (6 injectors)
+    field_injection_max: 12000.0  # m3/day total (6 injectors)
+
+    # Injection pressure limits
+    max_injection_pressure: 350.0  # bara (below fracture pressure)
+
+    # Well properties
+    wellbore_radius: 0.1  # meters
+    skin_factor: 0.0
+
+# Fluid properties (based on comprehensive research)
+fluid:
+  oil:
+    api_gravity: 35.0  # degrees API (light crude)
+    density_sc: 850.0  # kg/m3 at standard conditions
+    viscosity_reservoir: 2.0  # cp at reservoir conditions
+    formation_volume_factor: 1.30  # bbl/STB at bubble point
+    compressibility: 1.0e-5  # 1/bara (10e-6 1/psi)
+    gor: 650.0  # SCF/STB solution gas-oil ratio
+    bubble_point_pressure: 179.0  # bara (2600 psi)
+
+  water:
+    density_sc: 1000.0  # kg/m3 at standard conditions
+    density_reservoir: 1070.0  # kg/m3 at reservoir conditions
+    viscosity: 0.5  # cp at reservoir conditions
+    formation_volume_factor: 1.025  # bbl/STB
+    compressibility: 3.5e-6  # 1/bara
+    salinity: 100000.0  # ppm TDS (total dissolved solids)
+
+  rock:
+    compressibility: 6.0e-6  # 1/bara (typical for carbonates)
+    thermal_expansion: 2.0e-5  # 1/Celsius
+
+# Relative permeability (mixed-wet carbonate)
+relative_permeability:
+  model: "corey"
+  oil_water:
+    swc: 0.22      # Critical water saturation
+    sor: 0.26      # Residual oil saturation
+    krw_max: 0.32  # Max water relative perm
+    kro_max: 0.88  # Max oil relative perm
+    nw: 3.0        # Water Corey exponent
+    no: 3.5        # Oil Corey exponent
+
+# Capillary pressure
+capillary_pressure:
+  model: "brooks_corey"
+  entry_pressure: 5.0  # psi (for medium perm carbonate)
+  lambda: 2.0          # Brooks-Corey parameter
+  use_capillary: false  # Set to true to include Pc effects
+
+# Simulation parameters
+simulation:
+  duration_years: 5
+  duration_days: 1825  # 5 years
+  initial_timestep: 1.0  # days
+  max_timestep: 30.0     # days
+  min_timestep: 0.1      # days
+
+  # Control update frequency
+  control_update_interval: 30  # days (monthly updates)
+  n_control_periods: 60        # 60 months
+
+  # For optimization studies
+  optimization_interval: 90    # days (quarterly optimization)
+  n_optimization_periods: 20   # 20 quarters in 5 years
+
+# Scenario generation
+scenarios:
+  method: "latin_hypercube"
+  n_scenarios: 400
+
+  # Dimensionality reduction via well grouping
+  producer_groups:
+    n_groups: 4
+    allocation_method: "productivity_index"  # Allocate by PI
+
+  injector_groups:
+    n_groups: 2
+    allocation_method: "pattern_position"  # Allocate by location
+
+  # Voidage replacement ratio
+  vrr_target:
+    min: 1.0
+    max: 1.3
+    strategy: "time_varying"  # Can vary over simulation
+
+  # Random seed for reproducibility
+  seed: 42
+
+  # LHS sampling ranges are defined in wells section above
+
+# Visualization settings
+visualization:
+  static_properties:
+    - facies
+    - porosity
+    - permeability_x
+    - permeability_y
+    - permeability_z
+    - fracture_intensity
+
+  dynamic_properties:
+    - pressure
+    - saturation
+    - oil_saturation
+
+  well_performance:
+    - oil_production_rate
+    - water_production_rate
+    - water_injection_rate
+    - cumulative_oil_production
+    - cumulative_water_production
+    - cumulative_water_injection
+    - water_cut
+
+  time_intervals:
+    snapshot_frequency: 30  # days
+
+  figure_format: "png"
+  figure_dpi: 300
+  colormap_facies: "tab10"
+  colormap_continuous: "viridis"
+
+# Output settings
+output:
+  directory: "./enhanced_carbonate_model"
+  save_static_model: true
+  save_well_schedules: true
+  save_scenarios: true
+  save_results_npz: true
+  save_visualizations: true
+
+  # For ML pipeline compatibility
+  ml_format:
+    enabled: true
+    format: "npz"  # Compatible with existing GNN-LSTM pipeline
+    include_well_data: true
+    include_grid_data: true
+    include_time_series: true

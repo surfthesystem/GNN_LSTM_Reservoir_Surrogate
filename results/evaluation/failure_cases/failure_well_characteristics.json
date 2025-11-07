@@ -1,0 +1,189 @@
+[
+  {
+    "well_id": 0,
+    "mean_oil_rate": -1.1247079372406006,
+    "std_oil_rate": 0.004098714329302311,
+    "mean_water_rate": -0.3049895167350769,
+    "std_water_rate": 6.806314922869205e-05,
+    "mean_bhp": 0.23513585329055786,
+    "std_bhp": 0.9806825518608093,
+    "mean_water_cut": 0.0,
+    "max_water_cut": 0.0
+  },
+  {
+    "well_id": 1,
+    "mean_oil_rate": -0.752458393573761,
+    "std_oil_rate": 0.06807190924882889,
+    "mean_water_rate": -0.21273860335350037,
+    "std_water_rate": 0.161429300904274,
+    "mean_bhp": 0.1616847664117813,
+    "std_bhp": 0.9947332143783569,
+    "mean_water_cut": 0.0,
+    "max_water_cut": 0.0
+  },
+  {
+    "well_id": 2,
+    "mean_oil_rate": -0.4384606182575226,
+    "std_oil_rate": 0.10390143096446991,
+    "mean_water_rate": -0.2903152108192444,
+    "std_water_rate": 0.010103060863912106,
+    "mean_bhp": 0.18822325766086578,
+    "std_bhp": 1.0063798427581787,
+    "mean_water_cut": 0.0,
+    "max_water_cut": 0.0
+  },
+  {
+    "well_id": 4,
+    "mean_oil_rate": -0.43779727816581726,
+    "std_oil_rate": 0.10733022540807724,
+    "mean_water_rate": -0.2908094525337219,
+    "std_water_rate": 0.009058542549610138,
+    "mean_bhp": 0.21686595678329468,
+    "std_bhp": 0.9457526803016663,
+    "mean_water_cut": 0.0,
+    "max_water_cut": 0.0
+  },
+  {
+    "well_id": 6,
+    "mean_oil_rate": 0.6257729530334473,
+    "std_oil_rate": 0.18388362228870392,
+    "mean_water_rate": -0.2754659354686737,
+    "std_water_rate": 0.003104874864220619,
+    "mean_bhp": -0.4459235966205597,
+    "std_bhp": 0.8549517393112183,
+    "mean_water_cut": -0.8485804200172424,
+    "max_water_cut": 0.0
+  },
+  {
+    "well_id": 7,
+    "mean_oil_rate": -0.3512211740016937,
+    "std_oil_rate": 0.09241001307964325,
+    "mean_water_rate": -0.29195356369018555,
+    "std_water_rate": 0.0015582606429234147,
+    "mean_bhp": -0.43398338556289673,
+    "std_bhp": 0.8407237529754639,
+    "mean_water_cut": 0.0,
+    "max_water_cut": 0.0
+  },
+  {
+    "well_id": 8,
+    "mean_oil_rate": -0.21593157947063446,
+    "std_oil_rate": 0.20677904784679413,
+    "mean_water_rate": -0.28965792059898376,
+    "std_water_rate": 0.003485910128802061,
+    "mean_bhp": 0.16593314707279205,
+    "std_bhp": 0.9935551881790161,
+    "mean_water_cut": -0.04472145438194275,
+    "max_water_cut": 0.0
+  },
+  {
+    "well_id": 9,
+    "mean_oil_rate": 1.453116536140442,
+    "std_oil_rate": 0.3901081383228302,
+    "mean_water_rate": -0.2426489293575287,
+    "std_water_rate": 0.05956197530031204,
+    "mean_bhp": 0.2442677915096283,
+    "std_bhp": 0.9875999093055725,
+    "mean_water_cut": -0.2542180120944977,
+    "max_water_cut": 0.09561647474765778
+  },
+  {
+    "well_id": 11,
+    "mean_oil_rate": -1.111500859260559,
+    "std_oil_rate": 0.011716378852725029,
+    "mean_water_rate": -0.30476662516593933,
+    "std_water_rate": 0.0002014212659560144,
+    "mean_bhp": -0.5697043538093567,
+    "std_bhp": 0.8128716349601746,
+    "mean_water_cut": 0.0,
+    "max_water_cut": 0.0
+  },
+  {
+    "well_id": 13,
+    "mean_oil_rate": -0.47058340907096863,
+    "std_oil_rate": 0.06401209533214569,
+    "mean_water_rate": -0.29357945919036865,
+    "std_water_rate": 0.001809529960155487,
+    "mean_bhp": -0.4375005066394806,
+    "std_bhp": 0.833541989326477,
+    "mean_water_cut": 0.0,
+    "max_water_cut": 0.0
+  },
+  {
+    "well_id": 15,
+    "mean_oil_rate": -0.31652334332466125,
+    "std_oil_rate": 0.11638820916414261,
+    "mean_water_rate": -0.11157258599996567,
+    "std_water_rate": 0.3092200756072998,
+    "mean_bhp": 0.21125707030296326,
+    "std_bhp": 0.9861473441123962,
+    "mean_water_cut": 0.21850484609603882,
+    "max_water_cut": 6.670511722564697
+  },
+  {
+    "well_id": 16,
+    "mean_oil_rate": -0.8240180015563965,
+    "std_oil_rate": 0.06985051929950714,
+    "mean_water_rate": -0.2999309003353119,
+    "std_water_rate": 0.0011714434949681163,
+    "mean_bhp": 0.1483994573354721,
+    "std_bhp": 0.9943655133247375,
+    "mean_water_cut": 0.0,
+    "max_water_cut": 0.0
+  },
+  {
+    "well_id": 17,
+    "mean_oil_rate": -0.59019935131073,
+    "std_oil_rate": 0.20208662748336792,
+    "mean_water_rate": 0.10334206372499466,
+    "std_water_rate": 0.6236920952796936,
+    "mean_bhp": 0.15672734379768372,
+    "std_bhp": 0.9669259190559387,
+    "mean_water_cut": 0.49534887075424194,
+    "max_water_cut": 9.974584579467773
+  },
+  {
+    "well_id": 19,
+    "mean_oil_rate": -0.7915138602256775,
+    "std_oil_rate": 0.07150951027870178,
+    "mean_water_rate": -0.22999100387096405,
+    "std_water_rate": 0.13044136762619019,
+    "mean_bhp": 0.10194233804941177,
+    "std_bhp": 0.9768404960632324,
+    "mean_water_cut": 0.0,
+    "max_water_cut": 0.0
+  },
+  {
+    "well_id": 20,
+    "mean_oil_rate": -0.5603761672973633,
+    "std_oil_rate": 0.10241509228944778,
+    "mean_water_rate": -0.2954690456390381,
+    "std_water_rate": 0.0017272371333092451,
+    "mean_bhp": -0.48750561475753784,
+    "std_bhp": 0.846962034702301,
+    "mean_water_cut": 0.0,
+    "max_water_cut": 0.0
+  },
+  {
+    "well_id": 21,
+    "mean_oil_rate": -0.9903188943862915,
+    "std_oil_rate": 0.026683000847697258,
+    "mean_water_rate": -0.3026321530342102,
+    "std_water_rate": 0.0006252392777241766,
+    "mean_bhp": 0.14329101145267487,
+    "std_bhp": 0.9949567914009094,
+    "mean_water_cut": 0.0,
+    "max_water_cut": 0.0
+  },
+  {
+    "well_id": 22,
+    "mean_oil_rate": -0.8037632703781128,
+    "std_oil_rate": 0.05070987716317177,
+    "mean_water_rate": -0.2995297312736511,
+    "std_water_rate": 0.0009341274853795767,
+    "mean_bhp": 0.15377160906791687,
+    "std_bhp": 0.9638854265213013,
+    "mean_water_cut": 0.0,
+    "max_water_cut": 0.0
+  }
+]

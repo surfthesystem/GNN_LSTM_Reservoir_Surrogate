@@ -1,0 +1,235 @@
+reservoir:
+  nx: 100
+  ny: 100
+  dx: 50.0
+  dy: 50.0
+  domain_x: 5000.0
+  domain_y: 5000.0
+wells:
+  n_producers: 24
+  n_injectors: 6
+  producer_coords:
+  - - 3055.5555555555557
+    - 2288.8888888888887
+  - - 3305.5555555555557
+    - 1855.8761869966695
+  - - 3305.5555555555557
+    - 2721.901590781108
+  - - 3805.555555555555
+    - 1855.8761869966693
+  - - 1694.4444444444443
+    - 2721.901590781108
+  - - 1444.4444444444443
+    - 3038.8888888888887
+  - - 694.4444444444443
+    - 2288.8888888888887
+  - - 2093.9634972827735
+    - 2663.8888888888887
+  - - 2398.611111111111
+    - 480.95634485694814
+  - - 3360.6301639494404
+    - 1397.2222222222222
+  - - 2961.1111111111113
+    - 1455.2349241144416
+  - - 3086.111111111111
+    - 372.70316938389294
+  - - 1877.4571463366638
+    - 3805.5555555555557
+  - - 1444.4444444444443
+    - 4305.555555555556
+  - - 2194.4444444444443
+    - 3555.5555555555557
+  - - 1194.4444444444443
+    - 3988.568257447775
+  - - 3023.6111111111113
+    - 4941.265877365274
+  - - 2461.1111111111113
+    - 4833.012701892219
+  - - 2061.592058272782
+    - 4775.0
+  - - 2278.098409218892
+    - 4150.0
+  - - 3602.7777777777774
+    - 372.7031693838934
+  - - 3977.777777777778
+    - 522.2222222222222
+  - - 3544.7650758855584
+    - 772.2222222222223
+  - - 4227.777777777778
+    - 1455.2349241144416
+  injector_coords:
+  - - 3555.5555555555557
+    - 2288.8888888888887
+  - - 1444.4444444444443
+    - 2288.8888888888887
+  - - 2711.1111111111113
+    - 1022.2222222222222
+  - - 1444.4444444444443
+    - 3555.5555555555557
+  - - 2711.1111111111113
+    - 4400.0
+  - - 3977.777777777778
+    - 1022.2222222222222
+injector_groups:
+  high_k:
+    wells:
+    - 1
+    avg_permeability: 456.59421221589446
+    rate_range:
+      min: 700.0
+      base: 1200.0
+      max: 1800.0
+  medium_k:
+    wells:
+    - 0
+    - 2
+    - 3
+    avg_permeability: 306.05278692770713
+    rate_range:
+      min: 400.0
+      base: 700.0
+      max: 1100.0
+  low_k:
+    wells:
+    - 4
+    - 5
+    avg_permeability: 138.80738121148795
+    rate_range:
+      min: 150.0
+      base: 300.0
+      max: 500.0
+producer_groups:
+  high_k_drainage:
+    wells:
+    - 4
+    avg_permeability: 237.04516037207
+    bhp_ranges:
+      year_0_1:
+        min: 200.0
+        max: 210.0
+      year_1_2:
+        min: 195.0
+        max: 205.0
+      year_2_3:
+        min: 190.0
+        max: 200.0
+      year_3_5:
+        min: 185.0
+        max: 195.0
+  medium_k_drainage:
+    wells:
+    - 0
+    - 1
+    - 2
+    - 3
+    - 5
+    - 8
+    - 10
+    - 12
+    - 15
+    avg_permeability: 199.51096861873035
+    bhp_ranges:
+      year_0_1:
+        min: 200.0
+        max: 210.0
+      year_1_2:
+        min: 195.0
+        max: 205.0
+      year_2_3:
+        min: 190.0
+        max: 200.0
+      year_3_5:
+        min: 185.0
+        max: 195.0
+  low_k_drainage:
+    wells:
+    - 9
+    - 16
+    - 17
+    - 19
+    - 21
+    - 22
+    - 23
+    avg_permeability: 128.13810342033148
+    bhp_ranges:
+      year_0_1:
+        min: 200.0
+        max: 210.0
+      year_1_2:
+        min: 195.0
+        max: 205.0
+      year_2_3:
+        min: 190.0
+        max: 200.0
+      year_3_5:
+        min: 185.0
+        max: 195.0
+  overlap_zone:
+    wells: []
+    avg_permeability: 0.0
+    bhp_ranges:
+      year_0_1:
+        min: 200.0
+        max: 210.0
+      year_1_2:
+        min: 195.0
+        max: 205.0
+      year_2_3:
+        min: 190.0
+        max: 200.0
+      year_3_5:
+        min: 185.0
+        max: 195.0
+  remote:
+    wells:
+    - 6
+    - 7
+    - 11
+    - 13
+    - 14
+    - 18
+    - 20
+    avg_permeability: 387.25236410277546
+    bhp_ranges:
+      year_0_1:
+        min: 195.0
+        max: 205.0
+      year_1_2:
+        min: 190.0
+        max: 200.0
+      year_2_3:
+        min: 185.0
+        max: 195.0
+      year_3_5:
+        min: 185.0
+        max: 195.0
+control_parameterization:
+  injector_knot_times:
+  - 0.0
+  - 1.0
+  - 2.5
+  - 5.0
+  producer_knot_times:
+  - 0.0
+  - 1.0
+  - 2.0
+  - 3.0
+  - 5.0
+  simulation_years: 5.0
+  n_control_periods: 20
+  timestep_months: 3
+constraints:
+  vrr:
+    min: 1.0
+    max: 1.3
+  bubble_point_pressure: 179.0
+  min_bhp: 185.0
+  max_injection_pressure: 350.0
+  initial_reservoir_pressure: 234.0
+scenario_generation:
+  total_scenarios: 400
+  stage_1_coarse: 150
+  stage_2_refinement: 150
+  stage_3_edge_cases: 100
+  sampling_method: progressive_lhs
+  random_seed: 42
