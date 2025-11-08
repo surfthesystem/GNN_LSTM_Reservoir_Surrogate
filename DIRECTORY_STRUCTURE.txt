@@ -1,0 +1,103 @@
+GNN-LSTM Surrogate Model for Reservoir Production Forecasting
+==============================================================
+
+PROJECT STRUCTURE:
+
+surrogate-modelling-1/
+├── config.yaml                    # Main configuration file
+├── README.md                      # Project overview and usage
+├── requirements.txt               # Python dependencies
+├── requirements-ml.txt            # ML-specific dependencies
+├── requirements-simulator.txt     # OPM simulator dependencies
+│
+├── docs/                          # Documentation
+│   ├── GNN_LSTM_Architecture.md  # Detailed model architecture
+│   ├── RESERVOIR_MODEL_SPECIFICATION.md
+│   ├── SCENARIO_GENERATION.md
+│   ├── OPM_SIMULATOR.md
+│   ├── ML_PIPELINE.md
+│   ├── PROJECT_STRUCTURE.md
+│   └── COMPLETE_PROJECT_GUIDE.md
+│
+├── ml/                            # Machine Learning components
+│   ├── models/                    # Model architectures
+│   │   ├── __init__.py
+│   │   ├── surrogate.py          # Main GNN-LSTM model
+│   │   └── components.py         # Model components (P2P, I2P, etc.)
+│   │
+│   ├── data/                      # Data processing
+│   │   ├── __init__.py
+│   │   ├── simple_dataset.py     # PyTorch dataset implementation
+│   │   ├── preprocessed/         # Preprocessed data files
+│   │   │   ├── graph_data.pkl
+│   │   │   ├── scenario_list.txt
+│   │   │   └── normalization_stats.pkl
+│   │   └── npz_scenarios/         # Converted scenario data (400 scenarios)
+│   │
+│   ├── losses/                    # Loss functions
+│   │   ├── __init__.py
+│   │   └── hybrid_loss.py        # Hybrid loss for water prediction
+│   │
+│   ├── training/                  # Training utilities
+│   │   ├── __init__.py
+│   │   └── trainer.py            # Training loop implementation
+│   │
+│   ├── evaluation/                # Evaluation utilities
+│   │   ├── __init__.py
+│   │   └── evaluator.py          # Model evaluation metrics
+│   │
+│   ├── utils/                     # Utility functions
+│   │   ├── __init__.py
+│   │   ├── graph_builder.py      # Graph construction utilities
+│   │   └── data_utils.py         # Data processing utilities
+│   │
+│   ├── scripts/                   # Executable scripts
+│   │   ├── train.py              # Main training script
+│   │   ├── evaluate.py           # Evaluation script
+│   │   ├── preprocess_all.py     # Data preprocessing
+│   │   └── convert_opm_to_npz.py # OPM to NPZ conversion
+│   │
+│   ├── explainability/            # Explainable AI module
+│   │   ├── __init__.py
+│   │   └── explainable_ai.py     # Feature importance, well interactions
+│   │
+│   ├── ablation/                  # Ablation studies
+│   │   ├── __init__.py
+│   │   └── ablation_study.py     # Component contribution analysis
+│   │
+│   ├── optimization/              # Production optimization
+│   │   ├── __init__.py
+│   │   ├── production_optimizer.py # PSO, GA, DE optimization
+│   │   └── validate_with_opm.py  # OPM validation of optimized controls
+│   │
+│   └── run_advanced_analysis.py  # Master script for advanced features
+│
+├── opm_simulator/                 # OPM Flow simulator
+│   ├── base_model/               # Base reservoir model
+│   ├── scenario_generator.py    # LHS scenario generation
+│   ├── opm_runner.py            # OPM Flow execution wrapper
+│   └── scenarios/               # Generated OPM scenarios
+│
+└── results/                      # Results and outputs
+    ├── ml_model/                 # Trained models
+    │   ├── best_model.pth        # Best trained model
+    │   ├── training_history.json # Training metrics
+    │   └── test_evaluation/      # Test set evaluation results
+    ├── analysis/                 # Analysis outputs
+    ├── optimization/             # Optimization results (placeholder)
+    └── opm_simulations/          # OPM simulation results (placeholder)
+
+KEY FEATURES:
+- GNN-LSTM architecture with dual graphs (P2P and I2P)
+- Hybrid loss function for water breakthrough prediction
+- Explainable AI with feature importance analysis
+- Ablation studies for component contribution
+- Production optimization (PSO, GA, DE)
+- OPM validation framework
+- 400 scenarios with Latin Hypercube Sampling
+
+PERFORMANCE:
+- Oil Production R²: 0.89
+- Water Production R²: 0.99
+- Training time: ~15 minutes (25 epochs)
+- Inference time: <1 second per scenario

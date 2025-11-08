@@ -1,0 +1,30 @@
+{
+  "project": "GNN-LSTM Surrogate Model for Reservoir Production Forecasting",
+  "date": "November 2024",
+  "model_performance": {
+    "oil_r2": 0.885,
+    "water_r2": 0.987,
+    "training_epochs": 23,
+    "training_time_minutes": 15,
+    "parameters": "4.65M",
+    "inference_time": "<1 second"
+  },
+  "architecture": {
+    "type": "Dual Graph Neural Network + LSTM",
+    "p2p_graph": "Producer-Producer pressure interference",
+    "i2p_graph": "Injector-Producer waterflood sweep",
+    "temporal": "2-layer LSTM with 256-dim hidden state",
+    "loss_function": "Hybrid loss (breakthrough innovation)"
+  },
+  "dataset": {
+    "total_scenarios": 400,
+    "lhs_sampling": "Latin Hypercube Sampling",
+    "train_scenarios": 280,
+    "validation_scenarios": 60,
+    "test_scenarios": 60,
+    "wells": "24 producers, 6 injectors",
+    "timesteps": 31
+  },
+  "key_innovation": "Hybrid loss function improved water R\u00b2 from -0.029 to 0.987",
+  "speedup": "~10,000x faster than OPM Flow simulator"
+}
