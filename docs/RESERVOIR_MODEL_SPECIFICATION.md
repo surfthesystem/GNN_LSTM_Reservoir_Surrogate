@@ -601,12 +601,21 @@ Injected interval:  Full reservoir thickness
 
 ## Geostatistical Methods
 
+**Complete mathematical methodology documented in:**
+[`../docs/GEOSTATISTICS_METHODOLOGY.md`](GEOSTATISTICS_METHODOLOGY.md)
+
+The following provides a summary of the methods used. For detailed mathematical formulations, variogram theory, kriging equations, and algorithm pseudocode, refer to the full methodology document.
+
+---
+
 ### Facies Generation
 
 #### Method: Truncated Gaussian Simulation (TGS)
-1. Generate correlated Gaussian random field
+1. Generate correlated Gaussian random field using spherical variogram
 2. Apply truncation thresholds based on facies proportions
 3. Assign facies codes (1=Grainstone, 2=Packstone, 3=Wackestone, 4=Mudstone)
+
+**Mathematical Details:** See [Section 6: Truncated Gaussian Simulation](GEOSTATISTICS_METHODOLOGY.md#6-truncated-gaussian-simulation-tgs) for the complete truncation algorithm and threshold calculations.
 
 #### Parameters
 ```
@@ -631,12 +640,14 @@ Random seed:           42  (reproducibility)
 #### Method: Sequential Gaussian Simulation (SGS)
 - Conditioned on facies distributions
 - Each facies has independent porosity distribution
-- Spatially correlated within facies
+- Spatially correlated within facies using simple kriging
+
+**Mathematical Details:** See [Section 5: Sequential Gaussian Simulation](GEOSTATISTICS_METHODOLOGY.md#5-sequential-gaussian-simulation-sgs) for the complete algorithm including random path generation and sequential conditioning.
 
 #### Parameters
 ```
 Correlation length:    300 meters
-Variogram type:        Spherical
+Variogram type:        Spherical (γ(h) = C₀ + C·[1.5(h/a) - 0.5(h/a)³])
 Distribution:          Truncated Gaussian (respects min/max)
 Facies-dependent:      Yes
 Random seed:           42
@@ -648,6 +659,8 @@ For each facies, porosity is sampled from:
 φ ~ N(μ_facies, σ_facies) truncated to [φ_min, φ_max]
 ```
 
+**Kriging System:** See [Section 4: Kriging](GEOSTATISTICS_METHODOLOGY.md#4-kriging) for the matrix equations and variance calculations.
+
 ---
 
 ### Permeability Generation
@@ -657,13 +670,15 @@ For each facies, porosity is sampled from:
 - Conditioned on facies
 - Spatial correlation in log-space
 
+**Mathematical Details:** See [Section 8: Permeability Modeling](GEOSTATISTICS_METHODOLOGY.md#8-permeability-modeling) for log-normal transformation and facies-dependent distributions.
+
 #### Parameters
 ```
 Correlation length:    400 meters
 Variogram type:        Spherical
 Distribution:          Log-normal
 Facies-dependent:      Yes
-Anisotropy ratio:      Kz/Kx = 0.1 (vertical anisotropy)
+Anisotropy ratio:      Kz/Kx = 0.05 (vertical anisotropy)
 Random seed:           42
 ```
 
@@ -672,7 +687,7 @@ Random seed:           42
 ln(K_x) ~ N(μ_ln_K, σ_ln_K) for each facies
 K_x = exp(ln(K_x))
 K_y = K_x  (horizontal isotropy)
-K_z = 0.1 × K_x  (vertical anisotropy)
+K_z = 0.05 × K_x  (vertical anisotropy)
 ```
 
 ---
@@ -683,6 +698,8 @@ K_z = 0.1 × K_x  (vertical anisotropy)
 - Stochastic placement based on density
 - Orientation-biased (preferential strike direction)
 - Permeability enhancement in fractured cells
+
+**Mathematical Details:** See [Section 9: Fracture Network Generation](GEOSTATISTICS_METHODOLOGY.md#9-fracture-network-generation) for the complete stochastic corridor algorithm.
 
 #### Parameters
 ```
@@ -699,6 +716,8 @@ Random seed:                42
 - Implemented as permeability multipliers
 - No fracture aperture/length distribution
 - Simplified representation suitable for training data
+
+**Implementation:** Natural fractures in carbonates create preferential flow pathways. See the [fracture methodology section](GEOSTATISTICS_METHODOLOGY.md#9-fracture-network-generation) for details on how oriented corridors are generated and enhancement factors are applied
 
 ---
 

@@ -112,6 +112,15 @@ Reservoir properties (porosity, permeability) are:
 - Heterogeneous (vary across the reservoir)
 - Uncertain (many possible realizations)
 
+### Geostatistical Methods
+
+**Complete mathematical documentation:**
+[`GEOSTATISTICS_METHODOLOGY.md`](GEOSTATISTICS_METHODOLOGY.md)
+
+For detailed mathematical formulations, variogram theory, kriging equations, and algorithm pseudocode, refer to the comprehensive methodology document. The following provides an educational overview.
+
+---
+
 ### Sequential Gaussian Simulation (SGS)
 
 **What is SGS?**
@@ -120,70 +129,140 @@ A geostatistical algorithm that generates random fields honoring:
 2. **Statistics**: Match target mean, variance, distribution
 3. **Spatial Continuity**: Match variogram (correlation structure)
 
+**Mathematical Foundation:** See [Section 5: Sequential Gaussian Simulation](GEOSTATISTICS_METHODOLOGY.md#5-sequential-gaussian-simulation-sgs) for the complete algorithm.
+
 **Our Implementation:**
 
 ```python
-# Key parameters
-correlation_length = 800m  # Features extend ~800m
-sill = 0.08               # Maximum variance
-nugget = 0.02             # Small-scale variability
+# Key parameters (actual model)
+correlation_length = 500m  # Facies
+                   300m  # Porosity
+                   400m  # Permeability
+sill = 1.0               # Maximum variance
+nugget = 0.0001          # Small-scale variability
 ```
 
-**Variogram Model: Exponential**
+**Variogram Model: Spherical**
 ```
-γ(h) = nugget + sill × (1 - exp(-3h/range))
+γ(h) = C₀ + C · [1.5(h/a) - 0.5(h/a)³]  for h ≤ a
+γ(h) = C₀ + C                            for h > a
 ```
-where h = distance between points
+where:
+- h = distance between points (lag distance)
+- a = range parameter (correlation length)
+- C₀ = nugget effect
+- C = sill (total variance)
+
+**Why Spherical?** Commonly used in reservoir modeling, provides gradual correlation decay. See [Section 3: Variogram Theory](GEOSTATISTICS_METHODOLOGY.md#3-variogram-theory) for details
+
+### Facies Generation
+
+**Method:** Truncated Gaussian Simulation (TGS)
+
+The model includes four carbonate facies following the Dunham classification:
+1. **Grainstone** (25%) - Excellent reservoir quality
+2. **Packstone** (40%) - Good reservoir quality
+3. **Wackestone** (25%) - Moderate reservoir quality
+4. **Mudstone** (10%) - Poor reservoir quality
+
+**Process:**
+1. Generate spatially correlated Gaussian field (correlation length: 500m)
+2. Compute truncation thresholds from facies proportions
+3. Assign facies codes based on threshold intervals
+
+**Mathematical Details:** See [Section 6: Truncated Gaussian Simulation](GEOSTATISTICS_METHODOLOGY.md#6-truncated-gaussian-simulation-tgs) for the complete algorithm.
+
+---
 
 ### Porosity Generation
 
-**Distribution:** Log-normal (skewed, realistic for carbonates)
-- Mean: 18%
-- Std Dev: 6%
-- Range: 8-35%
+**Distribution:** Facies-conditioned Gaussian (realistic for carbonates)
+- Mean: 19.5% (overall)
+- Std Dev: 5.2%
+- Range: 5-30% (facies-dependent)
 
-**Why Log-Normal?**
-- Carbonates have multimodal distributions
-- Prevents negative values
-- Captures high-porosity streaks (vugs, dissolution)
+**Facies-Dependent Distributions:**
+- Grainstone: 25% ± 3% (20-30%)
+- Packstone: 20% ± 3% (15-25%)
+- Wackestone: 15% ± 3% (10-20%)
+- Mudstone: 10% ± 3% (5-15%)
+
+**Why Facies-Conditioned?**
+- Carbonates show strong depositional control on porosity
+- Different facies represent different flow units
+- Preserves geologically realistic relationships
 
 **Process:**
-1. Generate Gaussian random field with SGS
-2. Transform to log-normal distribution
-3. Honor spatial correlation (800m range)
-4. Clip to physical bounds (0.08-0.35)
+1. Generate Gaussian random field with SGS (correlation length: 300m)
+2. Condition on facies distributions
+3. Honor spatial correlation within each facies
+4. Clip to facies-specific bounds
+
+**Mathematical Details:** See [Section 7: Porosity Modeling](GEOSTATISTICS_METHODOLOGY.md#7-porosity-modeling)
 
 ### Permeability Generation
 
-**Kozeny-Carman Relationship:**
+**Method:** Log-normal Sequential Gaussian Simulation
+
+**Log-Normal Distribution:**
 ```
-k = k₀ × (φ/φ₀)³ × ((1-φ₀)/(1-φ))²
+ln(K) ~ N(μ_ln_K, σ_ln_K)  for each facies
+K = exp(ln(K))
 ```
 
-**Why This Formula?**
-- Physics-based (derived from pore network models)
-- Captures exponential relationship between porosity and permeability
-- Common in carbonate reservoirs
+**Why Log-Normal?**
+- Permeability in natural rocks spans orders of magnitude (1-10,000 mD)
+- Log-normal prevents negative values
+- Captures high-permeability streaks and channels
+- Standard in petroleum geostatistics
+
+**Facies-Dependent Distributions:**
+- Grainstone: mean 500 mD (100-2000 mD)
+- Packstone: mean 100 mD (10-500 mD)
+- Wackestone: mean 20 mD (1-100 mD)
+- Mudstone: mean 5 mD (0.1-20 mD)
+
+**Process:**
+1. Generate ln(K) with SGS (correlation length: 400m)
+2. Condition on facies distributions
+3. Transform to physical permeability: K = exp(ln(K))
+4. Apply anisotropy: Kz = 0.05 × Kx
+
+**Mathematical Details:** See [Section 8: Permeability Modeling](GEOSTATISTICS_METHODOLOGY.md#8-permeability-modeling) for complete log-normal transformation equations.
+
+**Result Statistics:**
+- Arithmetic mean: 128.7 mD
+- Geometric mean: 26.4 mD
+- Range: 0.1 - 5000 mD
+- High heterogeneity (Dykstra-Parsons coefficient: 0.89)
+
+---
+
+### Fracture Network
+
+**Method:** Stochastic Oriented Corridors
+
+Natural fractures dramatically increase permeability in carbonate reservoirs. Our model includes:
 
 **Parameters:**
-- k₀ (reference permeability): 50 mD
-- φ₀ (reference porosity): 0.18
-- Result: Permeability range 1-1000 mD
+- Fracture density: 2.1% of cells (clustered distribution)
+- Orientation: 45° ± 20° from North (tectonic stress direction)
+- Enhancement: 10-100× matrix permeability
+- Pattern: Oriented corridors (realistic fracture swarms)
 
-**Additional Heterogeneity:**
-- Added multiplicative noise (log-normal, std=1.5)
-- Creates permeability streaks independent of porosity
-- Mimics fractures, dissolution channels
+**Process:**
+1. Generate oriented Gaussian fields for N-S and E-W trends
+2. Rotate and combine to create preferred orientation
+3. Threshold to create clustered fracture corridors
+4. Apply enhancement factors to fractured cells
 
-### Net-to-Gross (NTG)
+**Physical Impact:**
+- Matrix perm: 50 mD → Fractured perm: 500-5000 mD
+- Creates preferential flow pathways
+- Controls sweep efficiency and breakthrough timing
+- Critical for accurate production forecasting
 
-**Definition:** Fraction of cell that is reservoir rock (vs. shale/tight rock)
-
-**Generation:**
-- Base value: 0.85 (85% pay)
-- Spatially correlated (same variogram as porosity)
-- Range: 0.70-0.95
-- Affects flow capacity: effective_perm = NTG × permeability
+**Mathematical Details:** See [Section 9: Fracture Network Generation](GEOSTATISTICS_METHODOLOGY.md#9-fracture-network-generation) for the complete corridor generation algorithm
 
 ### Quality Control
 

@@ -549,6 +549,16 @@ Reservoir Statistics:
 
   Fractures:
     Fractured cells: {np.sum(self.properties['fracture_intensity']>0)} ({np.sum(self.properties['fracture_intensity']>0)/self.nx/self.ny*100:.1f}%)
+    Enhancement range: [{np.min(self.properties['fracture_enhancement'][self.properties['fracture_intensity']>0]):.1f}, {np.max(self.properties['fracture_enhancement'][self.properties['fracture_intensity']>0]):.1f}]×
+
+    Explanation:
+      Natural fractures dramatically increase permeability in carbonate reservoirs.
+      In this model:
+      • Fractures occur in oriented corridors (N45°E ± 20°)
+      • Enhancement factor: 10-100× increase over matrix permeability
+      • Example: Matrix perm = 50 mD → Fractured = 500-5000 mD
+      • Fractures control fluid flow pathways and well productivity
+      • Critical for accurate production forecasting
 
 Generated: {output_path}
 {'='*70}
