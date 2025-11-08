@@ -8,6 +8,7 @@ GNN-LSTM machine learning pipeline for fast production forecasting.
 surrogate_modelling/
 ├── models/          # GNN, LSTM, and combined surrogate models
 ├── data/            # Dataset classes and preprocessed data (405 NPZ scenarios)
+│   └── static_model.npz  # Optimized carbonate reservoir (24P+6I wells)
 ├── losses/          # Loss functions (hybrid oil-water loss)
 ├── training/        # Trainer class and config
 ├── evaluation/      # Model evaluation and metrics
@@ -17,6 +18,8 @@ surrogate_modelling/
 ├── utils/           # Helper functions
 └── results/         # Trained models, metrics, figures
 ```
+
+**Note**: The static_model.npz file is the **optimized carbonate model** from [`reservoir_model/data/enhanced_carbonate_model_optimized/`](../reservoir_model/data/enhanced_carbonate_model_optimized/). This ensures the ML pipeline trains on the same geology used by OPM simulations (mean perm: 128.7 mD, mean porosity: 0.195).
 
 ## Architecture
 

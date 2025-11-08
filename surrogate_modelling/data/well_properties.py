@@ -26,12 +26,24 @@ def extract_well_properties(well_coords, static_model_path, verbose=True):
     perm_y = static['perm_y']  # (Nx, Ny) in mD
     poro = static['porosity']  # (Nx, Ny) dimensionless
 
-    domain_x = float(static['domain_x'])  # ft
-    domain_y = float(static['domain_y'])  # ft
+    # Get grid dimensions
     nx = int(static['nx'])
     ny = int(static['ny'])
-    dx = float(static['dx'])  # ft
-    dy = float(static['dy'])  # ft
+
+    # Compute domain size (handle both old and new static model formats)
+    if 'domain_x' in static:
+        domain_x = float(static['domain_x'])  # ft (old synthetic format)
+        domain_y = float(static['domain_y'])  # ft
+        dx = float(static['dx'])  # ft
+        dy = float(static['dy'])  # ft
+    else:
+        # New optimized format: compute from grid (meters to feet)
+        dx_m = float(static['dx'])  # meters
+        dy_m = float(static['dy'])  # meters
+        dx = dx_m * 3.28084  # Convert to feet
+        dy = dy_m * 3.28084  # Convert to feet
+        domain_x = nx * dx  # ft
+        domain_y = ny * dy  # ft
 
     if verbose:
         print(f"  Static model grid: {nx} x {ny} cells")
