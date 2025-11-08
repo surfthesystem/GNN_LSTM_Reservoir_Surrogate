@@ -17,7 +17,7 @@ reservoir_model/
 - **`config/enhanced_reservoir_config.yaml`** - Reservoir properties (porosity, permeability, dimensions)
 - **`config/well_groups_config.yaml`** - Well groupings and control parameter ranges
 - **`data/enhanced_carbonate_model_optimized/`** - Pre-generated static model (100×100×1 grid)
-- **`data/well_locations.csv`** - Producer and injector coordinates
+  - Includes well coordinates in `static_model.npz` (producer_coords, injector_coords)
 
 ## Scripts
 

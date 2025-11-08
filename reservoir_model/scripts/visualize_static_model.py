@@ -51,7 +51,7 @@ def create_comprehensive_plot(data: dict, output_path: Optional[str] = None):
     4. Permeability Y
     5. Permeability Z
     6. Fracture intensity
-    7. Fracture enhancement
+    7. Fracture properties explanation (with perm examples)
     8. Reservoir statistics
     9. Well map with property background
 
@@ -153,15 +153,62 @@ def create_comprehensive_plot(data: dict, output_path: Optional[str] = None):
     ax6.set_ylabel('Y (m)')
     plt.colorbar(im6, ax=ax6, label='Intensity', shrink=0.8)
 
-    # Panel 7: Fracture Enhancement
+    # Panel 7: Fracture Properties Explanation
     ax7 = plt.subplot(3, 3, 7)
-    # Mask non-fractured cells
-    enhancement_masked = np.where(frac_intensity > 0, frac_enhancement, np.nan)
-    im7 = ax7.imshow(enhancement_masked.T, origin='lower', extent=extent, cmap='hot_r', aspect='auto')
-    ax7.set_title('Fracture Perm Enhancement', fontsize=12, fontweight='bold')
-    ax7.set_xlabel('X (m)')
-    ax7.set_ylabel('Y (m)')
-    plt.colorbar(im7, ax=ax7, label='Enhancement (×)', shrink=0.8)
+    ax7.axis('off')
+
+    # Get fracture statistics
+    frac_cells = frac_intensity > 0
+    n_frac = frac_cells.sum()
+    frac_pct = n_frac / (nx * ny) * 100
+
+    if n_frac > 0:
+        enh_min = frac_enhancement[frac_cells].min()
+        enh_max = frac_enhancement[frac_cells].max()
+        enh_mean = frac_enhancement[frac_cells].mean()
+
+        # Calculate permeability increase examples
+        matrix_perm_low = 50   # mD
+        matrix_perm_high = 200  # mD
+        frac_perm_low_min = matrix_perm_low * enh_min
+        frac_perm_low_max = matrix_perm_low * enh_max
+        frac_perm_high_min = matrix_perm_high * enh_min
+        frac_perm_high_max = matrix_perm_high * enh_max
+
+        fracture_text = f"""
+FRACTURE PROPERTIES
+
+Natural fractures dramatically increase
+permeability in carbonate reservoirs.
+
+Distribution:
+  Fractured cells: {n_frac:,} ({frac_pct:.1f}%)
+  Pattern: Oriented corridors
+  Orientation: N45°E ± 20°
+
+Enhancement Factor:
+  Range: {enh_min:.1f}× to {enh_max:.1f}×
+  Mean:  {enh_mean:.1f}×
+
+Permeability Examples:
+
+  Matrix → Fractured
+  ────────────────────
+  {matrix_perm_low:3.0f} mD → {frac_perm_low_min:5.0f}-{frac_perm_low_max:5.0f} mD
+  {matrix_perm_high:3.0f} mD → {frac_perm_high_min:5.0f}-{frac_perm_high_max:5.0f} mD
+
+Impact on Flow:
+  • Creates preferential flow paths
+  • Controls sweep efficiency
+  • Affects breakthrough timing
+  • Critical for production forecasts
+"""
+    else:
+        fracture_text = "\nFRACTURE PROPERTIES\n\nNo fractures in this model"
+
+    ax7.text(0.05, 0.95, fracture_text, transform=ax7.transAxes,
+            fontsize=9, verticalalignment='top', fontfamily='monospace',
+            bbox=dict(boxstyle='round', facecolor='wheat', alpha=0.5))
 
     # Panel 8: Statistics
     ax8 = plt.subplot(3, 3, 8)
@@ -197,14 +244,7 @@ Anisotropy (Kz/Kx):
 Fractures:
   Fractured cells: {(frac_intensity>0).sum():,} ({fractured_pct:.1f}%)
   Enhancement range: [{frac_enhancement[frac_intensity>0].min():.1f}, {frac_enhancement[frac_intensity>0].max():.1f}]×
-
-  Explanation:
-  Natural fractures dramatically increase permeability.
-  • 2.1% of cells contain oriented fractures
-  • Fractures occur in corridors (N45°E ± 20°)
-  • Enhancement: 10-100× matrix permeability
-  • Example: 50 mD matrix → 500-5000 mD fractured
-  • Controls fluid flow and well productivity
+  (See panel 7 for detailed fracture properties)
 """
 
     if 'n_producers' in data and 'n_injectors' in data:
