@@ -108,10 +108,10 @@ class EnhancedStaticModel:
         facies_config = self.config['reservoir']['facies']
 
         facies_proportions = {
-            'GRAINSTONE': facies_config['grainstone'],
-            'PACKSTONE': facies_config['packstone'],
-            'WACKESTONE': facies_config['wackestone'],
-            'MUDSTONE': facies_config['mudstone']
+            'grainstone': facies_config['grainstone'],
+            'packstone': facies_config['packstone'],
+            'wackestone': facies_config['wackestone'],
+            'mudstone': facies_config['mudstone']
         }
 
         # Generate facies
@@ -140,13 +140,18 @@ class EnhancedStaticModel:
 
         # Generate fracture network
         print("Generating fracture network...")
-        frac_intensity, frac_enhancement = self.geo_model.generate_fracture_network(
+        frac_intensity, frac_enhancement_x, frac_enhancement_y = self.geo_model.generate_fracture_network(
             fracture_density=geo_params['fracture_density'],
             orientation_mean=geo_params['fracture_orientation_mean'],
             orientation_std=geo_params['fracture_orientation_std']
         )
         self.properties['fracture_intensity'] = frac_intensity
-        self.properties['fracture_enhancement'] = frac_enhancement
+        self.properties['fracture_enhancement_x'] = frac_enhancement_x
+        self.properties['fracture_enhancement_y'] = frac_enhancement_y
+
+        # Apply fracture enhancement to permeability fields
+        self.properties['perm_x'] = perm_x * frac_enhancement_x
+        self.properties['perm_y'] = perm_y * frac_enhancement_y
 
         # Step 3: Generate well locations
         print(f"\n{'='*70}")
@@ -489,7 +494,8 @@ Well Density:
             'perm_y': self.properties['perm_y'],
             'perm_z': self.properties['perm_z'],
             'fracture_intensity': self.properties['fracture_intensity'],
-            'fracture_enhancement': self.properties['fracture_enhancement'],
+            'fracture_enhancement_x': self.properties['fracture_enhancement_x'],
+            'fracture_enhancement_y': self.properties['fracture_enhancement_y'],
 
             # Wells
             'n_producers': self.n_producers,
@@ -549,13 +555,17 @@ Reservoir Statistics:
 
   Fractures:
     Fractured cells: {np.sum(self.properties['fracture_intensity']>0)} ({np.sum(self.properties['fracture_intensity']>0)/self.nx/self.ny*100:.1f}%)
-    Enhancement range: [{np.min(self.properties['fracture_enhancement'][self.properties['fracture_intensity']>0]):.1f}, {np.max(self.properties['fracture_enhancement'][self.properties['fracture_intensity']>0]):.1f}]×
+    Enhancement range X: [{np.min(self.properties['fracture_enhancement_x'][self.properties['fracture_intensity']>0]):.1f}, {np.max(self.properties['fracture_enhancement_x'][self.properties['fracture_intensity']>0]):.1f}]×
+    Enhancement range Y: [{np.min(self.properties['fracture_enhancement_y'][self.properties['fracture_intensity']>0]):.1f}, {np.max(self.properties['fracture_enhancement_y'][self.properties['fracture_intensity']>0]):.1f}]×
+    Anisotropy ratio (Kx/Ky): {np.mean(self.properties['perm_x']) / np.mean(self.properties['perm_y']):.2f}
 
     Explanation:
       Natural fractures dramatically increase permeability in carbonate reservoirs.
       In this model:
       • Fractures occur in oriented corridors (N45°E ± 20°)
       • Enhancement factor: 10-100× increase over matrix permeability
+      • Anisotropic enhancement: Higher permeability parallel to fractures (NE-SW)
+      • Lower permeability perpendicular to fractures (NW-SE)
       • Example: Matrix perm = 50 mD → Fractured = 500-5000 mD
       • Fractures control fluid flow pathways and well productivity
       • Critical for accurate production forecasting

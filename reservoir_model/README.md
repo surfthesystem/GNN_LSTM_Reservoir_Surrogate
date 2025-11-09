@@ -29,7 +29,8 @@ reservoir_model/
 - **`carbonate_geostatistics.py`** - Geostatistical algorithms module
   - Truncated Gaussian Simulation (TGS) for facies
   - Sequential Gaussian Simulation (SGS) for porosity/permeability
-  - Stochastic fracture network generation
+  - Stochastic fracture network generation with anisotropic permeability enhancement
+  - Horizontal anisotropy from oriented fractures (higher flow parallel to fractures)
   - See [`docs/GEOSTATISTICS_METHODOLOGY.md`](../docs/GEOSTATISTICS_METHODOLOGY.md) for mathematical details
 
 - **`optimal_well_placement.py`** - Well placement optimization

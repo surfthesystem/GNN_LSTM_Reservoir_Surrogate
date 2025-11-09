@@ -420,11 +420,12 @@ class CarbonateGeostatistics:
 
     def generate_fracture_network(self, fracture_density: float,
                                   orientation_mean: float,
-                                  orientation_std: float) -> Tuple[np.ndarray, np.ndarray]:
+                                  orientation_std: float) -> Tuple[np.ndarray, np.ndarray, np.ndarray]:
         """
         Generate discrete fracture network with preferential orientation.
 
         Creates fracture corridors oriented along a preferred direction.
+        Returns anisotropic permeability enhancement based on fracture orientation.
 
         Args:
             fracture_density: Target fraction of fractured cells (e.g., 0.021 = 2.1%)
@@ -434,14 +435,17 @@ class CarbonateGeostatistics:
         Returns:
             fracture_intensity: (nx, ny) array of fracture intensity
                                (0 = no fractures, >0 = fractured)
-            fracture_enhancement: (nx, ny) array of permeability multiplier
-                                 (1 = no enhancement, >1 = fractured)
+            fracture_enhancement_x: (nx, ny) array of X-direction permeability multiplier
+                                   (1 = no enhancement, >1 = fractured)
+            fracture_enhancement_y: (nx, ny) array of Y-direction permeability multiplier
+                                   (1 = no enhancement, >1 = fractured)
         """
         print(f"Generating fracture network (density={fracture_density:.3f}, "
               f"orientation={orientation_mean}° ± {orientation_std}°)...")
 
         fracture_intensity = np.zeros((self.nx, self.ny))
-        fracture_enhancement = np.ones((self.nx, self.ny))
+        fracture_enhancement_x = np.ones((self.nx, self.ny))
+        fracture_enhancement_y = np.ones((self.nx, self.ny))
 
         # Target number of fractured cells
         target_cells = int(self.nx * self.ny * fracture_density)
@@ -456,15 +460,35 @@ class CarbonateGeostatistics:
             seed_i = np.random.randint(0, self.nx)
             seed_j = np.random.randint(0, self.ny)
 
-            # Random orientation (degrees)
+            # Random orientation (degrees from North)
             theta = np.random.normal(orientation_mean, orientation_std)
             theta_rad = np.radians(theta)
 
             # Random corridor length (cells)
             length = np.random.randint(5, 20)
 
-            # Random enhancement factor
-            enhancement = np.random.uniform(10, 100)
+            # Random base enhancement factor
+            base_enhancement = np.random.uniform(10, 100)
+
+            # Calculate anisotropic enhancement based on fracture orientation
+            # Fractures enhance flow parallel to their strike direction
+            # X-direction (E-W) is 90° from North, Y-direction (N-S) is 0° from North
+
+            # Convert theta to angle from East (X-axis)
+            angle_from_east = 90 - theta  # N45°E becomes 45° from East
+            angle_rad = np.radians(angle_from_east)
+
+            # Calculate directional components using cos² and sin² weighting
+            # High enhancement parallel to fracture, reduced perpendicular
+            cos_sq = np.cos(angle_rad) ** 2
+            sin_sq = np.sin(angle_rad) ** 2
+
+            # Enhancement in X: high when fracture is E-W aligned
+            # Enhancement in Y: high when fracture is N-S aligned
+            # Use 0.1 as minimum multiplier for perpendicular direction
+            min_multiplier = 0.1
+            enhancement_x = base_enhancement * (cos_sq + min_multiplier * sin_sq)
+            enhancement_y = base_enhancement * (sin_sq + min_multiplier * cos_sq)
 
             # Grow corridor along orientation
             for step in range(length):
@@ -478,7 +502,8 @@ class CarbonateGeostatistics:
                 if 0 <= i < self.nx and 0 <= j < self.ny:
                     if fracture_intensity[i, j] == 0:  # Not already fractured
                         fracture_intensity[i, j] = 1.0
-                        fracture_enhancement[i, j] = enhancement
+                        fracture_enhancement_x[i, j] = enhancement_x
+                        fracture_enhancement_y[i, j] = enhancement_y
                         fractured_count += 1
 
             # Stop if we've reached target
@@ -487,10 +512,13 @@ class CarbonateGeostatistics:
 
         actual_density = fractured_count / (self.nx * self.ny)
         print(f"  Fractured cells: {fractured_count} ({actual_density:.3f})")
-        print(f"  Enhancement range: [{fracture_enhancement[fracture_intensity > 0].min():.1f}, "
-              f"{fracture_enhancement[fracture_intensity > 0].max():.1f}]x")
+        print(f"  Enhancement X range: [{fracture_enhancement_x[fracture_intensity > 0].min():.1f}, "
+              f"{fracture_enhancement_x[fracture_intensity > 0].max():.1f}]x")
+        print(f"  Enhancement Y range: [{fracture_enhancement_y[fracture_intensity > 0].min():.1f}, "
+              f"{fracture_enhancement_y[fracture_intensity > 0].max():.1f}]x")
+        print(f"  Anisotropy ratio (Kx/Ky): {fracture_enhancement_x[fracture_intensity > 0].mean() / fracture_enhancement_y[fracture_intensity > 0].mean():.2f}")
 
-        return fracture_intensity, fracture_enhancement
+        return fracture_intensity, fracture_enhancement_x, fracture_enhancement_y
 
 
 class CarbonateRockType:
@@ -593,7 +621,7 @@ if __name__ == "__main__":
     )
 
     # Generate fractures
-    frac_intensity, frac_enhancement = geo.generate_fracture_network(
+    frac_intensity, frac_enhancement_x, frac_enhancement_y = geo.generate_fracture_network(
         fracture_density=0.02, orientation_mean=45, orientation_std=20
     )
 

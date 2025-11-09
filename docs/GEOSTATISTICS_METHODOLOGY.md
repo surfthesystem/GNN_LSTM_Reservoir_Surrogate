@@ -692,10 +692,24 @@ Input:
    c. Generate corridor length:
       L ~ Uniform(5, 20) cells
 
-   d. Generate enhancement:
-      E_corridor ~ Uniform(10, 100)
+   d. Generate base enhancement:
+      E_base ~ Uniform(10, 100)
 
-   e. Grow corridor along orientation:
+   e. Calculate anisotropic enhancement:
+      # Convert orientation from North to angle from East (X-axis)
+      angle_from_east = 90° - θ
+      angle_rad = angle_from_east · π/180
+
+      # Directional components using cos² and sin² weighting
+      cos_sq = cos²(angle_rad)
+      sin_sq = sin²(angle_rad)
+
+      # Enhancement parallel to fracture is higher, perpendicular is lower
+      min_multiplier = 0.1  # Reduce perpendicular flow by 90%
+      E_x = E_base · (cos_sq + min_multiplier · sin_sq)
+      E_y = E_base · (sin_sq + min_multiplier · cos_sq)
+
+   f. Grow corridor along orientation:
       For step = 0 to L-1:
          Δi = round(step · cos(θ_rad))
          Δj = round(step · sin(θ_rad))
@@ -705,30 +719,56 @@ Input:
          If (0 ≤ i < nx) and (0 ≤ j < ny):
             If I(i,j) == 0:  # Not already fractured
                I(i,j) = 1
-               E(i,j) = E_corridor
+               E_x(i,j) = E_x
+               E_y(i,j) = E_y
                N_fractured++
 
          If N_fractured ≥ N_target: break
 
-4. Return (I, E)
+4. Return (I, E_x, E_y)
 ```
 
 ### 10.4 Fracture Permeability
 
-**Effective permeability in fractured cells:**
+**Effective permeability in fractured cells (anisotropic):**
 
 ```
-K_effective = K_matrix · E(x)
+K_effective_x = K_matrix_x · E_x(x)
+K_effective_y = K_matrix_y · E_y(x)
 
-where E(x) ∈ [10, 100]
+where E_x(x), E_y(x) ∈ [1, 100]
 ```
 
-**Example:**
+The directional enhancement creates **horizontal anisotropy**:
+- Flow parallel to fracture orientation: high enhancement
+- Flow perpendicular to fracture: reduced enhancement (90% reduction)
+
+**Example for N45°E fracture:**
 ```
-K_matrix = 50 mD (packstone)
-E = 20 (fracture enhancement)
-K_effective = 50 × 20 = 1000 mD
+K_matrix = 50 mD (packstone, isotropic: Kx = Ky = 50 mD)
+E_base = 50 (fracture enhancement factor)
+
+For θ = 45° from North:
+  angle_from_east = 90° - 45° = 45°
+  cos²(45°) = sin²(45°) = 0.5
+
+  E_x = 50 · (0.5 + 0.1 · 0.5) = 50 · 0.55 = 27.5×
+  E_y = 50 · (0.5 + 0.1 · 0.5) = 50 · 0.55 = 27.5×
+
+For θ = 90° from North (E-W fracture):
+  angle_from_east = 0°
+  cos²(0°) = 1, sin²(0°) = 0
+
+  E_x = 50 · (1 + 0.1 · 0) = 50×  (high enhancement in X)
+  E_y = 50 · (0 + 0.1 · 1) = 5×   (low enhancement in Y)
+
+Result: Kx_eff = 2500 mD, Ky_eff = 250 mD (10:1 anisotropy)
 ```
+
+**Typical anisotropy ratios:**
+- For N45°E ± 20° fractures: Kx/Ky ≈ 1.1-1.5 (moderate anisotropy)
+- Individual fractured cells can show 10:1 anisotropy
+- Field-average anisotropy depends on fracture density and orientation distribution
 
 ### 10.5 Geological Justification
 
@@ -746,6 +786,19 @@ K_effective = 50 × 20 = 1000 mD
 - 10-100× typical for natural carbonate fractures
 - Depends on fracture aperture, density, connectivity
 - Literature range: 5-500×, we use conservative 10-100×
+
+**Anisotropic permeability enhancement:**
+- Fractures create preferential flow paths parallel to their strike
+- Flow perpendicular to fractures encounters more resistance
+- Anisotropy ratio depends on:
+  * Fracture orientation relative to coordinate axes
+  * Fracture density and connectivity
+  * Fracture aperture variation
+- Essential for accurate flow simulation and well placement
+- Neglecting anisotropy can lead to:
+  * Incorrect pressure distribution prediction
+  * Suboptimal well placement (wells parallel to fractures drain better)
+  * Poor waterflood sweep efficiency estimation
 
 ---
 

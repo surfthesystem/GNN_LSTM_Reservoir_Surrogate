@@ -134,9 +134,9 @@ def create_property_maps(data: dict, output_path: Optional[str] = None):
     ax4.set_ylabel('Y (m)', fontsize=12)
     cb4 = plt.colorbar(im4, ax=ax4, label='log₁₀(Ky) [mD]', shrink=0.9)
 
-    # Panel 5: Fracture Intensity (better contrast with hot)
+    # Panel 5: Fracture Intensity (YlOrRd colormap for better visibility)
     ax5 = plt.subplot(2, 3, 5)
-    im5 = ax5.imshow(frac_intensity.T, origin='lower', extent=extent, cmap='hot',
+    im5 = ax5.imshow(frac_intensity.T, origin='lower', extent=extent, cmap='YlOrRd',
                      vmin=0, vmax=frac_intensity.max() * 1.2, aspect='auto')
     fractured_pct = (frac_intensity > 0).sum() / (nx * ny) * 100
     ax5.set_title(f'Fracture Intensity ({fractured_pct:.1f}% cells)', fontsize=14, fontweight='bold')
@@ -206,9 +206,20 @@ def create_description_plot(data: dict, output_path: Optional[str] = None):
     facies = data['facies']
     porosity = data['porosity']
     perm_x = data['perm_x']
+    perm_y = data['perm_y']
     perm_z = data['perm_z']
     frac_intensity = data['fracture_intensity']
-    frac_enhancement = data['fracture_enhancement']
+
+    # Handle both old and new fracture enhancement formats
+    if 'fracture_enhancement' in data:
+        frac_enhancement = data['fracture_enhancement']
+    elif 'fracture_enhancement_x' in data:
+        frac_enhancement_x = data['fracture_enhancement_x']
+        frac_enhancement_y = data['fracture_enhancement_y']
+        # Use average for display purposes
+        frac_enhancement = (frac_enhancement_x + frac_enhancement_y) / 2
+    else:
+        raise KeyError("No fracture enhancement data found")
 
     # Panel 1: Reservoir Statistics (left half)
     ax1 = plt.subplot(1, 2, 1)
@@ -253,13 +264,15 @@ PERMEABILITY DISTRIBUTION (mD)
   P90 (high):       {np.percentile(perm_x, 90):.1f} mD
 
 ANISOTROPY
+  Kx/Ky Mean:  {(perm_x.mean()/perm_y.mean()):.4f}
   Kz/Kx Mean:  {(perm_z.mean()/perm_x.mean()):.4f}
-  (Strong vertical anisotropy due to layering)
+  (Horizontal anisotropy from fractures, vertical from layering)
 
 FRACTURES
   Fractured cells: {(frac_intensity>0).sum():,} ({fractured_pct:.1f}%)
   Enhancement:     {frac_enhancement[frac_intensity>0].min():.1f}-{frac_enhancement[frac_intensity>0].max():.1f}×
   Pattern:         Oriented corridors (N45°E ± 20°)
+  Anisotropic flow: Higher perm parallel to fractures
 """
 
     if 'n_producers' in data and 'n_injectors' in data:
