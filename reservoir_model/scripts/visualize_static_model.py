@@ -40,28 +40,25 @@ def load_static_model(npz_path: str) -> dict:
     return data
 
 
-def create_comprehensive_plot(data: dict, output_path: Optional[str] = None):
+def create_property_maps(data: dict, output_path: Optional[str] = None):
     """
-    Create 9-panel comprehensive visualization.
+    Create 6-panel property maps visualization with better contrast.
 
-    Panels:
+    Panels (2x3 grid):
     1. Facies with well locations
     2. Porosity
     3. Permeability X
     4. Permeability Y
-    5. Permeability Z
-    6. Fracture intensity
-    7. Fracture properties explanation (with perm examples)
-    8. Reservoir statistics
-    9. Well map with property background
+    5. Fracture intensity
+    6. Well locations with permeability background
 
     Args:
         data: Static model data dict
         output_path: Optional path to save figure
     """
-    print("Creating comprehensive 9-panel plot...")
+    print("Creating 6-panel property maps plot...")
 
-    fig = plt.figure(figsize=(18, 12))
+    fig = plt.figure(figsize=(20, 13))
 
     # Extract data
     nx, ny = int(data['nx']), int(data['ny'])
@@ -70,9 +67,7 @@ def create_comprehensive_plot(data: dict, output_path: Optional[str] = None):
     porosity = data['porosity']
     perm_x = data['perm_x']
     perm_y = data['perm_y']
-    perm_z = data['perm_z']
     frac_intensity = data['fracture_intensity']
-    frac_enhancement = data['fracture_enhancement']
 
     # Well coordinates
     if 'producer_coords' in data and 'injector_coords' in data:
@@ -90,72 +85,207 @@ def create_comprehensive_plot(data: dict, output_path: Optional[str] = None):
     facies_colors = {1: '#FFD700', 2: '#FFA500', 3: '#FF6347', 4: '#8B4513'}
 
     # Panel 1: Facies with wells
-    ax1 = plt.subplot(3, 3, 1)
+    ax1 = plt.subplot(2, 3, 1)
     facies_rgba = np.zeros((nx, ny, 3))
     for code, color in facies_colors.items():
         mask = facies == code
         facies_rgba[mask] = np.array(plt.matplotlib.colors.to_rgb(color))
     ax1.imshow(facies_rgba.transpose(1, 0, 2), origin='lower', extent=extent, aspect='auto')
     if prod_coords is not None:
-        ax1.scatter(prod_coords[:, 0], prod_coords[:, 1], c='blue', s=50, marker='o',
-                   edgecolors='white', linewidths=1.5, label='Producers', zorder=10)
+        ax1.scatter(prod_coords[:, 0], prod_coords[:, 1], c='blue', s=80, marker='o',
+                   edgecolors='white', linewidths=2, label='Producers', zorder=10)
     if inj_coords is not None:
-        ax1.scatter(inj_coords[:, 0], inj_coords[:, 1], c='red', s=100, marker='s',
-                   edgecolors='white', linewidths=1.5, label='Injectors', zorder=10)
-    ax1.set_title('Carbonate Facies (Dunham)', fontsize=12, fontweight='bold')
-    ax1.set_xlabel('X (m)')
-    ax1.set_ylabel('Y (m)')
-    if prod_coords is not None or inj_coords is not None:
-        ax1.legend(loc='upper right', fontsize=8)
+        ax1.scatter(inj_coords[:, 0], inj_coords[:, 1], c='red', s=120, marker='s',
+                   edgecolors='white', linewidths=2, label='Injectors', zorder=10)
+    ax1.set_title('Carbonate Facies (Dunham Classification)', fontsize=14, fontweight='bold')
+    ax1.set_xlabel('X (m)', fontsize=12)
+    ax1.set_ylabel('Y (m)', fontsize=12)
     # Add facies legend
     patches = [mpatches.Patch(color=facies_colors[i], label=facies_names[i]) for i in [1, 2, 3, 4]]
-    ax1.legend(handles=patches, loc='lower left', fontsize=8, framealpha=0.9)
+    ax1.legend(handles=patches, loc='lower left', fontsize=10, framealpha=0.9)
 
-    # Panel 2: Porosity
-    ax2 = plt.subplot(3, 3, 2)
-    im2 = ax2.imshow(porosity.T, origin='lower', extent=extent, cmap='YlOrRd', vmin=0.05, vmax=0.30, aspect='auto')
-    ax2.set_title(f'Porosity (mean={porosity.mean():.3f})', fontsize=12, fontweight='bold')
-    ax2.set_xlabel('X (m)')
-    ax2.set_ylabel('Y (m)')
-    plt.colorbar(im2, ax=ax2, label='Porosity (fraction)', shrink=0.8)
+    # Panel 2: Porosity (better contrast with plasma_r)
+    ax2 = plt.subplot(2, 3, 2)
+    im2 = ax2.imshow(porosity.T, origin='lower', extent=extent, cmap='plasma',
+                     vmin=0.08, vmax=0.28, aspect='auto')
+    ax2.set_title(f'Porosity (mean={porosity.mean():.3f})', fontsize=14, fontweight='bold')
+    ax2.set_xlabel('X (m)', fontsize=12)
+    ax2.set_ylabel('Y (m)', fontsize=12)
+    plt.colorbar(im2, ax=ax2, label='Porosity (fraction)', shrink=0.9)
 
-    # Panel 3: Permeability X
-    ax3 = plt.subplot(3, 3, 3)
-    im3 = ax3.imshow(np.log10(perm_x + 0.1).T, origin='lower', extent=extent, cmap='viridis', aspect='auto')
-    ax3.set_title(f'Permeability X (mean={perm_x.mean():.1f} mD)', fontsize=12, fontweight='bold')
-    ax3.set_xlabel('X (m)')
-    ax3.set_ylabel('Y (m)')
-    cb3 = plt.colorbar(im3, ax=ax3, label='log₁₀(Kx) [mD]', shrink=0.8)
+    # Panel 3: Permeability X (better contrast with turbo)
+    ax3 = plt.subplot(2, 3, 3)
+    # Use tighter vmin/vmax for better contrast
+    log_perm = np.log10(perm_x + 0.1)
+    im3 = ax3.imshow(log_perm.T, origin='lower', extent=extent, cmap='turbo',
+                     vmin=0, vmax=3.5, aspect='auto')
+    ax3.set_title(f'Permeability X (mean={perm_x.mean():.1f} mD)', fontsize=14, fontweight='bold')
+    ax3.set_xlabel('X (m)', fontsize=12)
+    ax3.set_ylabel('Y (m)', fontsize=12)
+    cb3 = plt.colorbar(im3, ax=ax3, label='log₁₀(Kx) [mD]', shrink=0.9)
 
-    # Panel 4: Permeability Y
-    ax4 = plt.subplot(3, 3, 4)
-    im4 = ax4.imshow(np.log10(perm_y + 0.1).T, origin='lower', extent=extent, cmap='viridis', aspect='auto')
-    ax4.set_title(f'Permeability Y (mean={perm_y.mean():.1f} mD)', fontsize=12, fontweight='bold')
-    ax4.set_xlabel('X (m)')
-    ax4.set_ylabel('Y (m)')
-    cb4 = plt.colorbar(im4, ax=ax4, label='log₁₀(Ky) [mD]', shrink=0.8)
+    # Panel 4: Permeability Y (better contrast with turbo)
+    ax4 = plt.subplot(2, 3, 4)
+    log_perm_y = np.log10(perm_y + 0.1)
+    im4 = ax4.imshow(log_perm_y.T, origin='lower', extent=extent, cmap='turbo',
+                     vmin=0, vmax=3.5, aspect='auto')
+    ax4.set_title(f'Permeability Y (mean={perm_y.mean():.1f} mD)', fontsize=14, fontweight='bold')
+    ax4.set_xlabel('X (m)', fontsize=12)
+    ax4.set_ylabel('Y (m)', fontsize=12)
+    cb4 = plt.colorbar(im4, ax=ax4, label='log₁₀(Ky) [mD]', shrink=0.9)
 
-    # Panel 5: Permeability Z
-    ax5 = plt.subplot(3, 3, 5)
-    im5 = ax5.imshow(np.log10(perm_z + 0.01).T, origin='lower', extent=extent, cmap='plasma', aspect='auto')
-    ax5.set_title(f'Permeability Z (mean={perm_z.mean():.1f} mD)', fontsize=12, fontweight='bold')
-    ax5.set_xlabel('X (m)')
-    ax5.set_ylabel('Y (m)')
-    anisotropy = perm_z.mean() / perm_x.mean()
-    cb5 = plt.colorbar(im5, ax=ax5, label=f'log₁₀(Kz) [mD], Kz/Kx={anisotropy:.3f}', shrink=0.8)
-
-    # Panel 6: Fracture Intensity
-    ax6 = plt.subplot(3, 3, 6)
-    im6 = ax6.imshow(frac_intensity.T, origin='lower', extent=extent, cmap='Reds', aspect='auto')
+    # Panel 5: Fracture Intensity (better contrast with hot)
+    ax5 = plt.subplot(2, 3, 5)
+    im5 = ax5.imshow(frac_intensity.T, origin='lower', extent=extent, cmap='hot',
+                     vmin=0, vmax=frac_intensity.max() * 1.2, aspect='auto')
     fractured_pct = (frac_intensity > 0).sum() / (nx * ny) * 100
-    ax6.set_title(f'Fracture Intensity ({fractured_pct:.1f}% cells)', fontsize=12, fontweight='bold')
-    ax6.set_xlabel('X (m)')
-    ax6.set_ylabel('Y (m)')
-    plt.colorbar(im6, ax=ax6, label='Intensity', shrink=0.8)
+    ax5.set_title(f'Fracture Intensity ({fractured_pct:.1f}% cells)', fontsize=14, fontweight='bold')
+    ax5.set_xlabel('X (m)', fontsize=12)
+    ax5.set_ylabel('Y (m)', fontsize=12)
+    plt.colorbar(im5, ax=ax5, label='Intensity', shrink=0.9)
 
-    # Panel 7: Fracture Properties Explanation
-    ax7 = plt.subplot(3, 3, 7)
-    ax7.axis('off')
+    # Panel 6: Well Quality Map (permeability background)
+    ax6 = plt.subplot(2, 3, 6)
+    # Show permeability as background with better contrast
+    log_perm_bg = np.log10(perm_x + 0.1)
+    im6 = ax6.imshow(log_perm_bg.T, origin='lower', extent=extent, cmap='gray_r',
+                     vmin=0, vmax=3.5, alpha=0.7, aspect='auto')
+    if prod_coords is not None:
+        # Color producers by local permeability
+        prod_i = (prod_coords[:, 0] / dx).astype(int)
+        prod_j = (prod_coords[:, 1] / dy).astype(int)
+        prod_i = np.clip(prod_i, 0, nx - 1)
+        prod_j = np.clip(prod_j, 0, ny - 1)
+        prod_perm = perm_x[prod_i, prod_j]
+
+        scatter = ax6.scatter(prod_coords[:, 0], prod_coords[:, 1],
+                            c=np.log10(prod_perm + 0.1), s=150, marker='o',
+                            cmap='turbo', edgecolors='white', linewidths=2.5, zorder=10,
+                            vmin=0, vmax=3.5)
+        plt.colorbar(scatter, ax=ax6, label='log₁₀(Kx at producer) [mD]', shrink=0.9)
+
+    if inj_coords is not None:
+        ax6.scatter(inj_coords[:, 0], inj_coords[:, 1], c='red', s=200, marker='s',
+                   edgecolors='white', linewidths=2.5, label='Injectors', zorder=10)
+
+    ax6.set_title('Well Locations & Local Permeability', fontsize=14, fontweight='bold')
+    ax6.set_xlabel('X (m)', fontsize=12)
+    ax6.set_ylabel('Y (m)', fontsize=12)
+
+    plt.tight_layout()
+
+    if output_path:
+        plt.savefig(output_path, dpi=150, bbox_inches='tight')
+        print(f"Saved property maps to: {output_path}")
+    else:
+        plt.show()
+
+    plt.close()
+
+
+def create_description_plot(data: dict, output_path: Optional[str] = None):
+    """
+    Create property descriptions and statistics plot.
+
+    Contains:
+    - Reservoir statistics
+    - Fracture properties explanation
+    - Model metadata
+
+    Args:
+        data: Static model data dict
+        output_path: Optional path to save figure
+    """
+    print("Creating property descriptions plot...")
+
+    fig = plt.figure(figsize=(16, 10))
+
+    # Extract data for statistics
+    nx, ny = int(data['nx']), int(data['ny'])
+    dx, dy = float(data['dx']), float(data['dy'])
+    facies = data['facies']
+    porosity = data['porosity']
+    perm_x = data['perm_x']
+    perm_z = data['perm_z']
+    frac_intensity = data['fracture_intensity']
+    frac_enhancement = data['fracture_enhancement']
+
+    # Panel 1: Reservoir Statistics (left half)
+    ax1 = plt.subplot(1, 2, 1)
+    ax1.axis('off')
+
+    fractured_pct = (frac_intensity > 0).sum() / (nx * ny) * 100
+
+    stats_text = f"""
+╔══════════════════════════════════════════════════════════╗
+║          RESERVOIR MODEL STATISTICS                      ║
+╚══════════════════════════════════════════════════════════╝
+
+GRID DIMENSIONS
+  Grid: {nx} × {ny} × {int(data['nz'])} cells
+  Cell Size: {dx:.1f} × {dy:.1f} × {float(data['dz']):.1f} m
+  Domain: {nx*dx:.0f} × {ny*dy:.0f} × {int(data['nz'])*float(data['dz']):.0f} m
+  Total Volume: {nx*dx*ny*dy*int(data['nz'])*float(data['dz'])/1e9:.2f} km³
+
+FACIES DISTRIBUTION (Dunham Classification)
+  Grainstone:  {(facies==1).sum():5,} cells ({(facies==1).sum()/(nx*ny)*100:4.1f}%)
+               High energy, excellent reservoir quality
+  Packstone:   {(facies==2).sum():5,} cells ({(facies==2).sum()/(nx*ny)*100:4.1f}%)
+               Moderate energy, good reservoir quality
+  Wackestone:  {(facies==3).sum():5,} cells ({(facies==3).sum()/(nx*ny)*100:4.1f}%)
+               Low energy, moderate reservoir quality
+  Mudstone:    {(facies==4).sum():5,} cells ({(facies==4).sum()/(nx*ny)*100:4.1f}%)
+               Very low energy, poor reservoir quality
+
+POROSITY DISTRIBUTION
+  Mean:        {porosity.mean():.3f}  ({porosity.mean()*100:.1f}%)
+  Std Dev:     {porosity.std():.3f}
+  Range:       [{porosity.min():.3f}, {porosity.max():.3f}]
+  CV:          {porosity.std()/porosity.mean():.2f}
+
+PERMEABILITY DISTRIBUTION (mD)
+  Arithmetic Mean:  {perm_x.mean():.1f} mD
+  Geometric Mean:   {np.exp(np.mean(np.log(perm_x + 0.1))):.1f} mD
+  Median (P50):     {np.median(perm_x):.1f} mD
+  Std Dev:          {perm_x.std():.1f} mD
+  Range:            [{perm_x.min():.1f}, {perm_x.max():.1f}] mD
+  P10 (low):        {np.percentile(perm_x, 10):.1f} mD
+  P90 (high):       {np.percentile(perm_x, 90):.1f} mD
+
+ANISOTROPY
+  Kz/Kx Mean:  {(perm_z.mean()/perm_x.mean()):.4f}
+  (Strong vertical anisotropy due to layering)
+
+FRACTURES
+  Fractured cells: {(frac_intensity>0).sum():,} ({fractured_pct:.1f}%)
+  Enhancement:     {frac_enhancement[frac_intensity>0].min():.1f}-{frac_enhancement[frac_intensity>0].max():.1f}×
+  Pattern:         Oriented corridors (N45°E ± 20°)
+"""
+
+    if 'n_producers' in data and 'n_injectors' in data:
+        stats_text += f"""
+WELL CONFIGURATION
+  Producers:   {int(data['n_producers'])} wells
+  Injectors:   {int(data['n_injectors'])} wells
+  P/I Ratio:   {int(data['n_producers'])/int(data['n_injectors']):.1f}:1
+  Pattern:     {data['pattern_type']} (optimized)
+"""
+
+    if 'seed' in data:
+        stats_text += f"""
+METADATA
+  Random Seed: {int(data['seed'])} (reproducible)
+  Model Type:  Carbonate platform reservoir
+  Geostat:     SGS + TGS + DFN
+"""
+
+    ax1.text(0.05, 0.95, stats_text, transform=ax1.transAxes,
+            fontsize=11, verticalalignment='top', fontfamily='monospace',
+            bbox=dict(boxstyle='round', facecolor='lightblue', alpha=0.3, pad=1.0))
+
+    # Panel 2: Fracture Properties (right half)
+    ax2 = plt.subplot(1, 2, 2)
+    ax2.axis('off')
 
     # Get fracture statistics
     frac_cells = frac_intensity > 0
@@ -168,136 +298,70 @@ def create_comprehensive_plot(data: dict, output_path: Optional[str] = None):
         enh_mean = frac_enhancement[frac_cells].mean()
 
         # Calculate permeability increase examples
-        matrix_perm_low = 50   # mD
-        matrix_perm_high = 200  # mD
-        frac_perm_low_min = matrix_perm_low * enh_min
-        frac_perm_low_max = matrix_perm_low * enh_max
-        frac_perm_high_min = matrix_perm_high * enh_min
-        frac_perm_high_max = matrix_perm_high * enh_max
+        matrix_perm_examples = [20, 50, 100, 200]
 
         fracture_text = f"""
-FRACTURE PROPERTIES
+╔══════════════════════════════════════════════════════════╗
+║          FRACTURE PROPERTIES & IMPACT                    ║
+╚══════════════════════════════════════════════════════════╝
 
-Natural fractures dramatically increase
-permeability in carbonate reservoirs.
+OVERVIEW
+  Natural fractures in carbonate reservoirs dramatically
+  increase permeability and control fluid flow pathways.
 
-Distribution:
-  Fractured cells: {n_frac:,} ({frac_pct:.1f}%)
-  Pattern: Oriented corridors
-  Orientation: N45°E ± 20°
+DISTRIBUTION
+  Fractured cells:  {n_frac:,} ({frac_pct:.1f}% of total)
+  Pattern:          Oriented corridors (swarms)
+  Orientation:      N45°E ± 20° (tectonic stress)
+  Clustering:       Highly clustered (not random)
 
-Enhancement Factor:
-  Range: {enh_min:.1f}× to {enh_max:.1f}×
-  Mean:  {enh_mean:.1f}×
+ENHANCEMENT FACTORS
+  Minimum:  {enh_min:.1f}×
+  Mean:     {enh_mean:.1f}×
+  Maximum:  {enh_max:.1f}×
 
-Permeability Examples:
+PERMEABILITY MULTIPLIER EXAMPLES
 
-  Matrix → Fractured
-  ────────────────────
-  {matrix_perm_low:3.0f} mD → {frac_perm_low_min:5.0f}-{frac_perm_low_max:5.0f} mD
-  {matrix_perm_high:3.0f} mD → {frac_perm_high_min:5.0f}-{frac_perm_high_max:5.0f} mD
+  Matrix K (mD)  →  Fractured K Range (mD)
+  ──────────────────────────────────────────
+"""
+        for k_mat in matrix_perm_examples:
+            k_frac_min = k_mat * enh_min
+            k_frac_max = k_mat * enh_max
+            fracture_text += f"       {k_mat:3.0f}       →    {k_frac_min:6.0f} - {k_frac_max:6.0f}\n"
 
-Impact on Flow:
-  • Creates preferential flow paths
-  • Controls sweep efficiency
-  • Affects breakthrough timing
-  • Critical for production forecasts
+        fracture_text += f"""
+IMPACT ON RESERVOIR PERFORMANCE
+
+  ✓ Creates preferential high-flow pathways
+  ✓ Controls sweep efficiency patterns
+  ✓ Affects water breakthrough timing
+  ✓ Determines well productivity variation
+  ✓ Critical for accurate production forecasts
+  ✓ Increases reservoir connectivity
+
+MODELING APPROACH
+  Method:  Discrete Fracture Network (DFN) simplified
+  Type:    Permeability multipliers (not explicit geometry)
+  Spatial: Geostatistically generated corridors
+  Seed:    {int(data['seed'])} (reproducible)
 """
     else:
-        fracture_text = "\nFRACTURE PROPERTIES\n\nNo fractures in this model"
+        fracture_text = "\n\nFRACTURE PROPERTIES\n\nNo fractures in this model"
 
-    ax7.text(0.05, 0.95, fracture_text, transform=ax7.transAxes,
-            fontsize=9, verticalalignment='top', fontfamily='monospace',
-            bbox=dict(boxstyle='round', facecolor='wheat', alpha=0.5))
-
-    # Panel 8: Statistics
-    ax8 = plt.subplot(3, 3, 8)
-    ax8.axis('off')
-
-    stats_text = f"""
-RESERVOIR STATISTICS
-
-Grid: {nx} × {ny} × {int(data['nz'])} cells
-Cell Size: {dx:.1f} × {dy:.1f} × {float(data['dz']):.1f} m
-Domain: {nx*dx:.0f} × {ny*dy:.0f} × {int(data['nz'])*float(data['dz']):.0f} m
-
-Facies Distribution:
-  Grainstone:  {(facies==1).sum():5,} cells ({(facies==1).sum()/(nx*ny)*100:4.1f}%)
-  Packstone:   {(facies==2).sum():5,} cells ({(facies==2).sum()/(nx*ny)*100:4.1f}%)
-  Wackestone:  {(facies==3).sum():5,} cells ({(facies==3).sum()/(nx*ny)*100:4.1f}%)
-  Mudstone:    {(facies==4).sum():5,} cells ({(facies==4).sum()/(nx*ny)*100:4.1f}%)
-
-Porosity:
-  Mean:   {porosity.mean():.3f}
-  Std:    {porosity.std():.3f}
-  Range:  [{porosity.min():.3f}, {porosity.max():.3f}]
-
-Permeability X (mD):
-  Mean:   {perm_x.mean():.1f}
-  Median: {np.median(perm_x):.1f}
-  Std:    {perm_x.std():.1f}
-  Range:  [{perm_x.min():.1f}, {perm_x.max():.1f}]
-
-Anisotropy (Kz/Kx):
-  Mean: {(perm_z.mean()/perm_x.mean()):.4f}
-
-Fractures:
-  Fractured cells: {(frac_intensity>0).sum():,} ({fractured_pct:.1f}%)
-  Enhancement range: [{frac_enhancement[frac_intensity>0].min():.1f}, {frac_enhancement[frac_intensity>0].max():.1f}]×
-  (See panel 7 for detailed fracture properties)
-"""
-
-    if 'n_producers' in data and 'n_injectors' in data:
-        stats_text += f"""
-Wells:
-  Producers: {int(data['n_producers'])}
-  Injectors: {int(data['n_injectors'])}
-  P/I Ratio: {int(data['n_producers'])/int(data['n_injectors']):.1f}:1
-  Pattern:   {data['pattern_type']}
-"""
-
-    if 'seed' in data:
-        stats_text += f"""
-Metadata:
-  Random Seed: {int(data['seed'])}
-"""
-
-    ax8.text(0.05, 0.95, stats_text, transform=ax8.transAxes,
-            fontsize=9, verticalalignment='top', fontfamily='monospace')
-
-    # Panel 9: Well Quality Map
-    ax9 = plt.subplot(3, 3, 9)
-    # Show permeability as background
-    im9 = ax9.imshow(np.log10(perm_x + 0.1).T, origin='lower', extent=extent, cmap='gray', alpha=0.5, aspect='auto')
-    if prod_coords is not None:
-        # Color producers by local permeability
-        prod_i = (prod_coords[:, 0] / dx).astype(int)
-        prod_j = (prod_coords[:, 1] / dy).astype(int)
-        prod_i = np.clip(prod_i, 0, nx - 1)
-        prod_j = np.clip(prod_j, 0, ny - 1)
-        prod_perm = perm_x[prod_i, prod_j]
-
-        scatter = ax9.scatter(prod_coords[:, 0], prod_coords[:, 1],
-                            c=np.log10(prod_perm + 0.1), s=100, marker='o',
-                            cmap='viridis', edgecolors='white', linewidths=2, zorder=10,
-                            vmin=np.log10(perm_x.min() + 0.1), vmax=np.log10(perm_x.max() + 0.1))
-        plt.colorbar(scatter, ax=ax9, label='log₁₀(Kx at producer) [mD]', shrink=0.8)
-
-    if inj_coords is not None:
-        ax9.scatter(inj_coords[:, 0], inj_coords[:, 1], c='red', s=150, marker='s',
-                   edgecolors='white', linewidths=2, label='Injectors', zorder=10)
-
-    ax9.set_title('Well Quality Map', fontsize=12, fontweight='bold')
-    ax9.set_xlabel('X (m)')
-    ax9.set_ylabel('Y (m)')
+    ax2.text(0.05, 0.95, fracture_text, transform=ax2.transAxes,
+            fontsize=11, verticalalignment='top', fontfamily='monospace',
+            bbox=dict(boxstyle='round', facecolor='wheat', alpha=0.3, pad=1.0))
 
     plt.tight_layout()
 
     if output_path:
-        plt.savefig(output_path, dpi=300, bbox_inches='tight')
-        print(f"Saved comprehensive plot to: {output_path}")
+        plt.savefig(output_path, dpi=150, bbox_inches='tight')
+        print(f"Saved description plot to: {output_path}")
+    else:
+        plt.show()
 
-    return fig
+    plt.close()
 
 
 def create_individual_plots(data: dict, output_dir: str):
@@ -394,9 +458,13 @@ def main():
     output_dir = Path(args.output)
     output_dir.mkdir(parents=True, exist_ok=True)
 
-    # Create comprehensive plot
-    comprehensive_path = output_dir / 'static_model_comprehensive.png'
-    create_comprehensive_plot(data, str(comprehensive_path))
+    # Create property maps plot
+    maps_path = output_dir / 'property_maps.png'
+    create_property_maps(data, str(maps_path))
+
+    # Create description plot
+    description_path = output_dir / 'model_description.png'
+    create_description_plot(data, str(description_path))
 
     # Create individual plots if requested
     if args.individual:
@@ -406,7 +474,8 @@ def main():
     print("\n" + "=" * 80)
     print("VISUALIZATION COMPLETE")
     print("=" * 80)
-    print(f"Comprehensive plot: {comprehensive_path}")
+    print(f"Property maps: {maps_path}")
+    print(f"Model description: {description_path}")
     if args.individual:
         print(f"Individual plots: {individual_dir}/")
 
