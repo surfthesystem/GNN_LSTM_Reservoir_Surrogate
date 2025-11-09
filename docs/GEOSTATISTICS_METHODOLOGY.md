@@ -579,10 +579,12 @@ K = exp(ln(K))
 
 ### 9.4 Anisotropy
 
-**Horizontal isotropy:**
+**Matrix Horizontal Isotropy:**
 ```
-K_x = K_y
+K_x = K_y  (for non-fractured cells)
 ```
+
+**Note:** This describes the matrix (non-fractured) permeability field. Natural fractures (Section 10) create horizontal anisotropy by applying different enhancement factors to Kx and Ky, resulting in Kx ≠ Ky in fractured cells.
 
 **Vertical anisotropy:**
 ```
@@ -624,8 +626,10 @@ Input:
 
 2. Transform to real space:
    K_x(x) = exp(ln(K)(x))
-   K_y(x) = K_x(x)           # Horizontal isotropy
+   K_y(x) = K_x(x)           # Horizontal isotropy (matrix only)
    K_z(x) = α · K_x(x)       # Vertical anisotropy
+
+   Note: Fractures (Section 10) modify Kx and Ky to create horizontal anisotropy
 
 3. Return (K_x, K_y, K_z)
 ```

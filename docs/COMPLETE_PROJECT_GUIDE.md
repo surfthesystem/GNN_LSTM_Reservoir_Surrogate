@@ -254,11 +254,17 @@ Natural fractures dramatically increase permeability in carbonate reservoirs. Ou
 1. Generate oriented Gaussian fields for N-S and E-W trends
 2. Rotate and combine to create preferred orientation
 3. Threshold to create clustered fracture corridors
-4. Apply enhancement factors to fractured cells
+4. Apply anisotropic enhancement factors to fractured cells
+
+**Anisotropic Enhancement:**
+Fractures create directional (anisotropic) permeability using cos² and sin² weighting:
+- Flow **parallel** to fracture orientation: full enhancement (up to 100×)
+- Flow **perpendicular** to fracture: reduced enhancement (10% of parallel)
+- Result: Kx ≠ Ky in fractured cells (horizontal anisotropy)
 
 **Physical Impact:**
-- Matrix perm: 50 mD → Fractured perm: 500-5000 mD
-- Creates preferential flow pathways
+- Matrix perm: 50 mD → Fractured perm: 500-5000 mD (directional)
+- Creates preferential flow pathways along fracture orientation
 - Controls sweep efficiency and breakthrough timing
 - Critical for accurate production forecasting
 

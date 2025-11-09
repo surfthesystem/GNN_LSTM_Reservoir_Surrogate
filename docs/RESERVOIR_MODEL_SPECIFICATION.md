@@ -686,9 +686,11 @@ Random seed:           42
 ```
 ln(K_x) ~ N(μ_ln_K, σ_ln_K) for each facies
 K_x = exp(ln(K_x))
-K_y = K_x  (horizontal isotropy)
+K_y = K_x  (horizontal isotropy for matrix permeability)
 K_z = 0.05 × K_x  (vertical anisotropy)
 ```
+
+**Note:** The above describes matrix (non-fractured) permeability. Fractures (Section 10.6) create horizontal anisotropy by applying different enhancement factors to Kx and Ky.
 
 ---
 
@@ -703,7 +705,7 @@ K_z = 0.05 × K_x  (vertical anisotropy)
 
 #### Parameters
 ```
-Fracture density:           15% of cells (target)
+Fracture density:           2.1% of cells (actual)
 Orientation mean:           45° from North
 Orientation std dev:        20°
 Enhancement factor:         10× to 100× matrix permeability
@@ -718,6 +720,31 @@ Random seed:                42
 - Simplified representation suitable for training data
 
 **Implementation:** Natural fractures in carbonates create preferential flow pathways. See the [fracture methodology section](GEOSTATISTICS_METHODOLOGY.md#9-fracture-network-generation) for details on how oriented corridors are generated and enhancement factors are applied
+
+#### Anisotropic Permeability Enhancement
+
+Fractures create **directional (anisotropic) permeability enhancement** using cos² and sin² weighting:
+
+```
+E_x = E_base · (cos²(θ) + 0.1 · sin²(θ))
+E_y = E_base · (sin²(θ) + 0.1 · cos²(θ))
+
+where:
+  θ = angle from East (converted from North orientation)
+  E_base = random enhancement factor (10-100×)
+  0.1 = minimum multiplier for perpendicular direction
+```
+
+**Physical Meaning:**
+- Flow **parallel** to fracture orientation: full enhancement (up to 100×)
+- Flow **perpendicular** to fracture: reduced enhancement (10% of parallel)
+- For N45°E ± 20° fractures: typical field-average Kx/Ky ≈ 1.1-1.5
+- Individual fractured cells can show up to 10:1 anisotropy ratio
+
+**Result:**
+- Matrix permeability is horizontally isotropic (Kx = Ky)
+- Fractured cells have anisotropic permeability (Kx ≠ Ky)
+- Overall field shows moderate horizontal anisotropy
 
 ---
 
@@ -755,7 +782,7 @@ Dykstra-Parsons:   0.89  (highly heterogeneous)
 **Permeability Anisotropy:**
 ```
 Kz/Kx ratio:       0.05  (strong vertical anisotropy)
-Kx/Ky ratio:       1.00  (horizontal isotropy)
+Kx/Ky ratio:       ~1.03 (field average; matrix = 1.00, fractured cells show anisotropy)
 ```
 
 ### Facies Distribution (Actual)
