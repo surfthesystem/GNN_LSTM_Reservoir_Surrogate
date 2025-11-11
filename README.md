@@ -138,7 +138,7 @@ If you use this code, please cite:
 @software{reservoir_surrogate_2024,
   title = {GNN-LSTM Surrogate Model for Reservoir Production Forecasting},
   author = {Van Laer},
-  year = {2024},
+  year = {2025},
   url = {https://github.com/username/surrogate-modelling-1}
 }
 ```
@@ -156,4 +156,4 @@ MIT License - see LICENSE file for details.
 
 ## Contact
 
-For questions or collaboration: [your-email@example.com]
+For questions or collaboration: [vanlaer.ca@gmail.com]
